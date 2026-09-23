@@ -1,0 +1,99 @@
+# cedar-policy-skill
+
+An [Agent Skill](https://agentskills.io) that helps AI coding agents design, validate, and test authorization models written in the [Cedar policy language](https://www.cedarpolicy.com/) using the local `cedar` CLI.
+
+The skill turns plain-English access rules ("owners can edit their own docs", "only admins can delete", "managers approve expenses under $5000") into a Cedar schema + policies, and runs the real `cedar` CLI to validate and test after **every** change — so the model never drifts from stated intent.
+
+## What it does
+
+- **Schema-first modeling** in human-readable Cedar syntax, wrapped in a namespace (`App::User::"alice"`).
+- **Validate + test on every edit** via a bundled gate script (`cedar validate` + `cedar run-tests` → one PASS/FAIL).
+- **Executable + readable specs**: a `cedartests.json` suite plus a `STORIES.md` (Given/When/Then tables mirroring the tests).
+- **Debugging guidance** for the classic "unexpected DENY" (reads determining policies with `cedar authorize -v`, isolates conditions with `cedar evaluate`).
+
+## Prerequisites
+
+The `cedar` CLI (v4.x):
+
+```bash
+# Prebuilt binary via the release installer script (no Rust toolchain needed):
+curl --proto '=https' --tlsv1.2 -LsSf \
+  https://github.com/cedar-policy/cedar/releases/latest/download/cedar-policy-cli-installer.sh | sh
+#   Windows PowerShell:
+#   irm https://github.com/cedar-policy/cedar/releases/latest/download/cedar-policy-cli-installer.ps1 | iex
+#   Or download a platform archive from https://github.com/cedar-policy/cedar/releases
+
+# Or from source (needs a Rust toolchain):
+cargo install cedar-policy-cli
+
+cedar --version                  # expect 4.x
+```
+
+No official Homebrew formula exists yet.
+
+## Install
+
+Works with 18+ agents (Claude Code, Cursor, Copilot, Cline, …) via the [skills CLI](https://skills.sh):
+
+```bash
+npx skills add kevhak/cedar-policy-skill
+```
+
+This repo contains a single skill, so the command above installs it. To be explicit (or when browsing a multi-skill repo):
+
+```bash
+npx skills add kevhak/cedar-policy-skill --skill cedar-authorization
+npx skills add kevhak/cedar-policy-skill --list      # list skills without installing
+```
+
+### Manual install (Claude Code)
+
+Copy the skill folder into your skills directory:
+
+```bash
+# personal (all projects)
+cp -r skills/cedar-authorization ~/.claude/skills/
+# or project-scoped
+cp -r skills/cedar-authorization .claude/skills/
+```
+
+Reload the agent and it will pick up the skill.
+
+## What's inside
+
+```text
+skills/cedar-authorization/
+├── SKILL.md              # the skill: edit → validate → test loop
+├── references/
+│   ├── cli.md            # every cedar subcommand, flags, exit codes
+│   ├── syntax.md         # schema / policy / entities / request syntax
+│   └── modeling.md       # PARC, RBAC/ABAC, templates, debugging
+├── scripts/
+│   └── cedar-check.sh    # validate + run-tests gate → single PASS/FAIL
+└── assets/example-project/   # a complete, runnable PhotoApp model to copy:
+    # photoapp.cedarschema, policies.cedar, cedarentities.json,
+    # cedartemplatelinks.json, cedartests.json (17 cases), STORIES.md
+```
+
+The bundled example is a PhotoApp  Cedar model (schema, policies, entities) adapted from
+[`kevhak/sec402-code-talk`](https://github.com/kevhak/sec402-code-talk) covering
+group + role RBAC, owner/subject/label ABAC, a `forbid` that overrides a grant,
+context-conditional access, and a template with links — validated and tested end
+to end (`cedar run-tests` → 17/17).
+
+## Validate the skill
+
+Using the reference tooling from the [Agent Skills spec](https://agentskills.io/specification):
+
+```bash
+skills-ref validate ./skills/cedar-authorization
+```
+
+## Contributing / development
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for how to iterate on this skill with Anthropic's
+skill-creator (benchmarked eval loop) and the editing conventions to preserve.
+
+## License
+
+[Apache-2.0](LICENSE) — matching the [cedar-policy](https://github.com/cedar-policy) projects.

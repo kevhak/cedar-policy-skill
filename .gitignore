@@ -1,0 +1,9 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Cedar / scratch artifacts (keep the example-project fixtures, ignore ad-hoc runs)
+*.log
+/tmp/
