@@ -1,24 +1,26 @@
 ---
 name: cedar-authorization
 description: >-
-  Design, edit, validate, and test authorization models written in the Cedar
-  policy language using the local `cedar` CLI. Use this whenever the user wants
-  to build or change access-control / permissions rules with Cedar — writing or
-  editing a Cedar schema (.cedarschema), policies (.cedar), entities, or
-  templates; translating plain-English access rules ("owners can edit their own
-  docs", "only admins can delete", "managers approve expenses under $5000") into
-  a Cedar model; running `cedar validate`, `cedar authorize`, or
-  `cedar run-tests`; or debugging why a Cedar request is unexpectedly ALLOWed or
-  DENIED. Also trigger on mentions of Cedar policies, RBAC/ABAC modeling with
-  Cedar, AWS Verified Permissions policy authoring, `.cedar`/`.cedarschema`
-  files, or the `cedar` CLI — even if the user doesn't name the tool explicitly.
-  Prefer this skill over hand-writing Cedar from memory, because it validates and
-  tests every change against the real CLI instead of guessing.
+  Design, edit, validate, and test authorization models in the Cedar policy
+  language using the local `cedar` CLI. Use this whenever the user builds or
+  changes access-control / permissions rules with Cedar — editing a schema
+  (.cedarschema), policies (.cedar), entities, or templates; turning
+  plain-English rules ("owners can edit their own docs") into a Cedar model;
+  capturing authorization requirements as EARS "shall" statements or access
+  stories; deciding whether a role is a group in the entity hierarchy, an
+  enumerated entity type, or an attribute; mapping
+  OIDC / Amazon Cognito JWT claims onto a schema; running `cedar validate`,
+  `cedar authorize`, or `cedar run-tests`; or debugging an unexpected ALLOW or
+  DENY. Also trigger on Cedar policies, RBAC/ABAC modeling with Cedar, AWS
+  Verified Permissions policies or identity sources, `.cedar`/`.cedarschema`
+  files, or the `cedar` CLI — even if the user doesn't name the tool. Prefer
+  this over writing Cedar from memory: it verifies every change against the
+  real CLI.
 license: Apache-2.0
-compatibility: Requires the `cedar` CLI 4.x (cargo install cedar-policy-cli)
+compatibility: Requires the `cedar` CLI 4.x (cargo install cedar-policy-cli); enumerated entity types need 4.4+
 metadata:
   author: kevhak
-  version: "0.5.0"
+  version: "0.7.0"
 ---
 
 # Cedar Authorization
@@ -48,18 +50,21 @@ Don't proceed without it — the whole point is to verify against the real engin
 
 ## The loop (do this on every change)
 
-1. **Understand the rule** in PARC terms — principal, action, resource, context.
+1. **Capture the requirement** as an EARS "shall" statement in `EARS.md`, with a
+   stable ID. Implementation-neutral: no entity types, no Cedar. See
+   Requirements below and `references/requirements.md`.
+2. **Understand the rule** in PARC terms — principal, action, resource, context.
    See `references/modeling.md` for turning English into a model. Ask the user
    only what you genuinely can't infer; come with a proposed model, not a blank
    questionnaire.
-2. **Edit** the schema and/or policies in human-readable syntax
+3. **Edit** the schema and/or policies in human-readable syntax
    (`*.cedarschema`, `*.cedar`). Constrain each policy's scope with `is` (and
    `in`) rather than leaving `principal`/`resource` bare — e.g.
    `permit (principal is App::User, action, resource is App::Doc)` — so the
    policy states the types it targets and the validator can catch misuse. Then
    normalize formatting: `cedar format --policies policies.cedar --write`.
    Syntax details: `references/syntax.md`.
-3. **Check** — run the gate and read the result:
+4. **Check** — run the gate and read the result:
    ```
    scripts/cedar-check.sh <project-dir>
    ```
@@ -67,9 +72,9 @@ Don't proceed without it — the whole point is to verify against the real engin
    or `RESULT: FAIL`. Fix any failure before moving on — a validation error means
    the policy is malformed or references something not in the schema; a test
    failure means the model no longer matches intent.
-4. **Add/adjust tests** for the rule you just changed (see Testing below), then
-   re-run the gate.
-5. **Update `STORIES.md`** so the human-readable spec matches the tests (see
+5. **Add/adjust tests** for the rule you just changed, naming each one after the
+   requirement it verifies (`"AR-4: …"`; see Testing below), then re-run the gate.
+6. **Update `STORIES.md`** so the human-readable spec matches the tests (see
    Access stories below), then show the user the passing result and what changed.
 
 Never report a change as done without a green gate. If the user asks for a
@@ -82,7 +87,8 @@ Author projects in this layout so the gate script and commands find everything:
 
 ```
 <project>/
-├── <name>.cedarschema        # entity types, attributes, hierarchy, actions
+├── EARS.md                    # requirements as "shall" statements (authored first)
+├── <name>.cedarschema         # entity types, attributes, hierarchy, actions
 ├── policies.cedar             # the permit/forbid policies (name each with @id)
 ├── cedarentities.json         # the "world": users, groups, resources + parents
 ├── cedartests.json            # cedar run-tests cases — the executable spec
@@ -91,12 +97,13 @@ Author projects in this layout so the gate script and commands find everything:
 ```
 
 The bundled `assets/example-project/` is a complete, working PhotoApp model in
-exactly this shape — copy it to start. It exercises the full range: group + role
-RBAC, owner/subject/label ABAC, a `forbid` that wins over a grant, context
-(`judgingSession`), and a **template** with links. `cedartemplatelinks.json` only
-appears when the model uses templates (see `references/modeling.md`); the gate
-script passes it automatically when present. Don't use `cedar new`: it emits a
-*JSON* schema and placeholder names, which fights the human-readable workflow.
+exactly this shape — copy it to start. It exercises the full range: group RBAC, a
+role as an enumerated entity type, owner/subject/label ABAC, a `forbid` that wins
+over a grant, context (`judgingSession`), and a **template** with links.
+`cedartemplatelinks.json` only appears when the model uses templates (see
+`references/modeling.md`); the gate script passes it automatically when present.
+Don't use `cedar new`: it emits a *JSON* schema and placeholder names, which
+fights the human-readable workflow.
 
 **Wrap the model in a namespace.** Real applications qualify their types under a
 namespace (e.g. `namespace PhotoApp { entity User; action view … }`), so entities
@@ -113,6 +120,133 @@ the files, so stick to them rather than `entities.json`/`tests.json`.
 with realistic attributes and parent links — not one-off placeholders. A good
 sample world makes `cedar authorize` probes and the stories below concrete and
 lets a reader understand the model at a glance.
+
+## Requirements first (`EARS.md`)
+
+Before modeling, write down what the system must allow and deny, in the user's
+language, using [EARS](https://alistairmavin.com/ears/) templates:
+
+| Pattern | Template | Use for |
+| --- | --- | --- |
+| Ubiquitous | THE SYSTEM SHALL `<response>` | what gets modeled at all |
+| Event-driven | WHEN `<trigger>`, THE SYSTEM SHALL `<response>` | access granted on a request |
+| State-driven | WHILE `<state>`, THE SYSTEM SHALL `<response>` | access depending on a standing condition |
+| Unwanted behavior | IF `<condition>`, THEN THE SYSTEM SHALL `<response>` | access that must be **denied** |
+| Optional feature | WHERE `<feature>`, THE SYSTEM SHALL `<response>` | behavior only when optional data is present |
+| Complex | WHILE `<state>`, WHEN `<trigger>`, THE SYSTEM SHALL `<response>` | both a state and a request |
+
+Keep it **implementation-neutral** — no entity types, no `permit`/`forbid`, no
+attribute names. That restraint is the value: a requirement that already names
+the policy can't tell you the policy is wrong. Use `SHALL` only, one behavior per
+requirement, and stable IDs (`FR-n` for structural/feature requirements, `AR-n`
+for authorization requirements) that you append to rather than renumber.
+
+Those IDs are the join key that keeps the three documents honest:
+
+```
+EARS.md requirement  →  policy @id         →  cedartests.json name   →  STORIES.md heading
+    AR-7             →  @id("PhotoJudge")  →  "AR-7: judge views …"  →  "## Story (AR-7): …"
+```
+
+Then two gap checks worth running every time: every `AR-` has at least one test
+(a requirement nobody checks), and every test traces to a requirement (behavior
+nobody asked for, which will later block a legitimate change).
+
+Draft `EARS.md` *with* the user by proposing precise sentences for them to
+correct — reading a wrong requirement is far easier than answering an open
+question, and it's how you discover the unstated condition ("…but only during an
+active judging session") that would otherwise be missed. Each pattern also hints
+at its Cedar shape: Ubiquitous → the schema, WHILE → the policy scope, IF/THEN →
+a `forbid`, WHERE → an optional attribute plus a `has` guard.
+
+Full guidance, including the traceability checks and what each pattern maps to:
+`references/requirements.md`. Worked example:
+`assets/example-project/EARS.md`.
+
+## Choosing how membership works
+
+"Admins can delete", "judges can view contest entries" — how you model that
+membership is the most consequential decision in the model, because it decides
+whether the check sits in the **policy scope** (indexable, templatable,
+transitive) or in a `when` clause. Work down this list and take the first branch
+that fits:
+
+1. **Fixed, closed set of names, known when you write the schema** (`admin`,
+   `editor`, `viewer`) → **enumerated entity type used as a parent**:
+   `entity Role enum ["admin","analyst"]; entity User in [Role];` then
+   `permit (principal in App::Role::"analyst", …)`. This is the branch most often
+   missed and usually the best one: you get a populated scope *and* the only
+   typo-catching Cedar offers. Misspell the role and `cedar validate` fails and
+   prints the valid values. Cost: adding a role is a schema change, and an enum
+   entity can't have parents, attributes, or tags.
+2. **Dynamic, IdP-managed, or nested membership** → **plain entity type as a
+   parent**: `entity UserGroup in [UserGroup]; entity User in [UserGroup];` then
+   `permit (principal in App::UserGroup::"finance", …)`. Grant and revoke become
+   data changes with no policy edit. This is the default when groups come from an
+   identity provider, because a groups claim already arrives as parent entities.
+3. **A constraint *on* a role rather than the role itself** → **an attribute,
+   alongside the group**: keep `principal in App::Role::"approver"` in the scope
+   and narrow with `when { principal.approverProjects.contains(resource.project) }`.
+   This is the documented cure for role explosion — an attribute *with* the
+   group, never instead of it.
+4. **No system of record for assignment at all, or a grant that exists *only* as
+   a permission** (someone clicked "Share") → **a policy template** with
+   `?principal`/`?resource` slots, instantiated per grant with `cedar link`. One
+   template per kind of relationship, many links. See `references/modeling.md`
+   for the slot rules, the lifecycle cost, and — when the target is AWS Verified
+   Permissions — what `ListPolicies` can and can't do for share-management
+   screens. Be precise there rather than claiming a policy store can't answer
+   "who has access"; it can enumerate links, and the real limits are throughput,
+   eventual consistency, and per-resource policy size.
+
+One more rule worth stating: create a single `User` entity type plus group/role
+entities, not `entity Admin;` and `entity FinanceUser;`.
+
+What to avoid, and why it's worth avoiding: a bare `role: String` attribute
+checked in a `when` clause is named a "common mistake" in Cedar's own best
+practices, with no single-role exception. It costs you scope indexing (the policy
+must be evaluated for every request), template compatibility (slots are illegal
+in `when` clauses), transitivity, and typo-catching. `roles: Set<String>` has all
+of those drawbacks and appears nowhere in Cedar's docs.
+
+The same reasoning extends to any fixed set of values — a status, a tier, a
+classification. Closed set compared only for equality → enum entity type. Need
+`like`, ordering, or open-ended values → `String`. Values that nest or carry
+attributes → regular entities. A fixed set of *operations* → actions and action
+groups, which live in the schema so nothing has to be passed as entity data.
+
+Decision details, the full trade-off table, and the silent-DENY footguns of
+nested groups: `references/modeling.md`.
+
+## When principals come from a JWT
+
+If the principal's identity arrives in a token — an OIDC provider or an Amazon
+Cognito user pool, typically behind AWS Verified Permissions — the claim-to-schema
+mapping is **not** yours to choose, so settle it before writing entity types.
+Ask:
+
+- Where do principals come from: a local entity store, OIDC, or Cognito?
+- **ID token or access token?** The highest-leverage question: ID-token claims
+  become **principal attributes**, access-token claims land in **context** under
+  `context.token.*`. Two different policy shapes, and changing later means
+  refactoring both schema and policies.
+- Which claim carries group/role membership, and what's it called? (`cognito:groups`
+  for Cognito; configurable, conventionally `groups`, for OIDC.) This claim is
+  special — its contents become **parent entities**, never an attribute, which is
+  why IdP-backed RBAC maps straight onto branch 2 above and `in`.
+- Which claim identifies the user (usually `sub`), and what are the exact names
+  of the other claims policies need? Ask for a sample decoded token if one
+  exists — it answers these at once and prevents invented claim names.
+
+Two consequences that change the schema: entity IDs are prefixed
+(`MyCorp::User::"us-east-1_EXAMPLE|<sub>"`), and claim names keep illegal
+characters verbatim, so they're quoted in the schema and reached with brackets —
+`"custom:department"?: String` and `principal["custom:department"]`. Make
+claim-derived attributes optional and guard them with `has`, since a missing
+claim shouldn't fail every request.
+
+Full mapping tables, both token shapes, and what the AWS docs leave unsettled:
+`references/identity-sources.md`.
 
 ## Running the CLI
 
@@ -143,6 +277,9 @@ essentials:
 Add `--schema-format json` when a schema is JSON. Add `-f json` for
 machine-readable *error* output (it does not change the ALLOW/DENY text).
 
+Pass `-k` to **`validate`** too, not just `authorize` — it type-checks each link
+individually, and a template that passes alone can still have a broken link.
+
 ## Testing (`cedartests.json`)
 
 The suite is a JSON array; `cedar run-tests` executes it. This is where the
@@ -152,7 +289,7 @@ rule plus its boundary (the allow, and the deny just past the threshold).
 ```json
 [
   {
-    "name": "owner views own photo -> allow",
+    "name": "AR-1: owner views own photo -> allow",
     "request": {
       "principal": "PhotoApp::User::\"JaneDoe\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -183,10 +320,16 @@ Two format rules that cause almost all `run-tests` errors:
 `reason` and `num_errors` are **required** — a test missing either fails the
 whole file with `missing field \`reason\``. `reason` lists the `@id`s of the
 policies that determined the decision (use `[]` for a default-deny where nothing
-applied; a `forbid`-driven DENY lists that forbid's id). Because it must match
-exactly, name every policy with `@id("…")` and, when unsure of the determining
-set, run `cedar authorize -v` on the request and copy back the reported policies.
+applied; a `forbid`-driven DENY lists that forbid's id; a template-linked grant
+lists the **link** id, not the template id). Because it must match exactly, name
+every policy with `@id("…")` and, when unsure of the determining set, run
+`cedar authorize -v` on the request and copy back the reported policies.
 `num_errors` is the count of policies that error at evaluation — normally `0`.
+
+Prefix each test `name` with the requirement it verifies (`"AR-1: …"`).
+`run-tests` prints the name on every run, so a failure tells you which
+requirement broke rather than just which case did. Boundary cases share their
+requirement's prefix.
 
 ## Access stories (`STORIES.md`)
 
@@ -198,7 +341,7 @@ and the attributes that decide the case. This BDD style makes the intent legible
 and makes gaps obvious — every row should have a matching test, and vice versa.
 
 ```markdown
-## Story: admins may view any photo, except others' private ones
+## Story (AR-2): admins may view any photo, except others' private ones
 
 Given a user in the `admins` group
 When they view a photo
@@ -211,15 +354,19 @@ owned by someone else
 | DENY   | alice | yes       | beach.jpg  | yes     | bob   |
 ```
 
-`assets/example-project/STORIES.md` is a full example. Update this file in the
-same step you add or change tests, so the readable spec never drifts from what
-the engine actually enforces.
+Cite the requirement ID in the story heading so a reviewer can trace a row back
+to the sentence that asked for it. `assets/example-project/STORIES.md` is a full
+example. Update this file in the same step you add or change tests, so the
+readable spec never drifts from what the engine actually enforces.
 
 ## When things surprise you
 
 An unexpected DENY with no determining policy usually means the intended
 `permit`'s scope/condition didn't match — a wrong action name, a group
-membership missing from `cedarentities.json`, or a false attribute. Use
+membership missing from `cedarentities.json`, or a false attribute. Three
+specific culprits worth checking first: an **intermediate** group entity missing
+from a nested chain (membership then fails silently), a misspelled group ID
+(which `validate` does not catch), or a template link not passed with `-k`. Use
 `cedar authorize -v` to see what fired, and
 `cedar evaluate '<the when-clause>' -l … -a … -r … --entities cedarentities.json`
 to test one condition in isolation. `references/modeling.md` has the full rundown
@@ -227,9 +374,11 @@ and the deeper modeling guidance (templates, forbid-wins, schema-first).
 
 ## References
 
+- `references/requirements.md` — EARS patterns, traceability, interview moves.
 - `references/cli.md` — every subcommand, flags, exit codes, output format.
 - `references/syntax.md` — schema, policy, entities, context, request syntax.
-- `references/modeling.md` — PARC, RBAC/ABAC, templates, schema-first, debugging.
+- `references/modeling.md` — PARC, membership decisions, enums, templates, debugging.
+- `references/identity-sources.md` — OIDC / Cognito JWT claims onto a schema.
 - `assets/example-project/` — a complete runnable project (namespaced, with
-  `cedarentities.json`, `cedartests.json`, and `STORIES.md`) to copy from.
+  `EARS.md`, `cedarentities.json`, `cedartests.json`, and `STORIES.md`) to copy.
 - `scripts/cedar-check.sh` — the validate+test gate; run after every change.

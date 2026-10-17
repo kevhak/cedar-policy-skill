@@ -25,11 +25,6 @@
     "attrs": {}
   },
   {
-    "uid": { "type": "PhotoApp::Role", "id": "PhotoJudge" },
-    "parents": [],
-    "attrs": {}
-  },
-  {
     "uid": { "type": "PhotoApp::Photo", "id": "JaneDoe.jpg" },
     "parents": [
       { "type": "PhotoApp::Application", "id": "PhotoApp" },

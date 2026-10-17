@@ -41,7 +41,184 @@ when { resource.labels.contains("contest")
 
 Prefer expressing a rule the way the user thinks about it. If they say "the Doe family" or "judges", that's a group/role (RBAC). If they say "the owner", "the people pictured", or "contest photos", that's an attribute (ABAC).
 
-## Templates — RBAC grants at scale
+## Deciding how membership is modeled
+
+"Admins can delete", "judges can view contest entries", "the finance team sees finance reports" — every model has rules like these, and they can be expressed three ways. The choice is the most consequential one in the model, because it determines whether the membership check lives in the **policy scope** or in a `when` clause, and that in turn decides whether the policy can be indexed, templated, or validated.
+
+Cedar's own guidance is unusually direct here. [Best practice: When possible, populate the policy scope](https://docs.cedarpolicy.com/bestpractices/bp-populate-policy-scope.html) names "Modeling roles and groups as attributes" as **Mistake 1**:
+
+> A common mistake is to model roles or groups as string attributes on the principal entity and then use `when` clauses to check them. Instead, model roles and groups as parent entities in the Cedar entity hierarchy.
+
+There is no "unless the user only has one role" exception anywhere in the docs, and [Best practice: Use role-based access control](https://docs.cedarpolicy.com/bestpractices/bp-implementing-roles.html) treats multi-role as the normal case ("A principal can be assigned to many roles, or none at all") while still recommending groups. So **cardinality is not the deciding axis** — the questions below are.
+
+### The decision
+
+Work down this list and take the first branch that fits.
+
+**1. Is the set of names fixed, closed, and known when you author the schema?** (`admin`/`editor`/`viewer`; a handful of roles that change when the code changes.) → **Enumerated entity type, used as a parent.**
+
+```cedarschema
+entity Role enum ["admin", "analyst", "viewer"];
+entity User in [Role];
+```
+```cedar
+permit (principal in App::Role::"analyst", action == App::Action::"view", resource is App::Doc);
+```
+
+This is the best of both worlds and the branch most often missed. You get the hierarchy's populated scope *and* typo-catching that no other option offers — misspell the role and `cedar validate` fails with the list of valid values:
+
+```
+for policy `role-typo`: entity `App::Role::"analyts"` is of an enumerated
+entity type, but `"analyts"` is not declared as a valid eid
+help: valid entity eids: "admin", "analyst", "viewer"
+```
+
+Compare the alternatives on exactly that input: `principal.role == "analyts"` validates clean, and so does `principal in App::UserGroup::"analyts"`. Both then deny silently forever. Requires `cedar` ≥ 4.4 (Cedar language 4.3).
+
+Costs: adding a role is a **schema change**, and an enum entity can have no attributes, no tags, and no parents of its own — so the role itself can't sit in a hierarchy. If roles need to nest (`seniorAnalyst` implies `analyst`), take branch 2 instead.
+
+**2. Is membership dynamic, maintained outside the policy store, or nested?** (groups from an IdP; teams users join and leave; group-of-groups.) → **Plain entity type as a parent.**
+
+```cedarschema
+entity UserGroup in [UserGroup];   // the `in [UserGroup]` is what permits nesting
+entity User in [UserGroup];
+```
+```cedar
+permit (principal in App::UserGroup::"finance", action == App::Action::"view", resource is App::Report);
+```
+
+This is the default for anything an identity provider owns — and if principals come from a JWT, the groups claim *already* arrives as parent entities, so this branch is free (see `identity-sources.md`). Grant and revoke become data changes with no policy edit.
+
+Cost: no typo-checking on the group ID at all, and nested membership has a sharp edge covered under "Group hierarchy footguns" below.
+
+**3. Does one principal type need a different *entity type* per kind of user?** → No. Create one `User` type plus group/role entities. [Best practice: Take advantage of user groups](https://docs.cedarpolicy.com/bestpractices/bp-user-groups.html) is explicit: "we recommend only creating one user type, such as `User`, and creating Groups that map to the different kinds of users you have". Don't write `entity Admin;` and `entity FinanceUser;`.
+
+**4. Is the thing you're modeling a *constraint on* a role rather than the role itself?** → **Scalar or Set attribute, alongside the group.**
+
+This is where attributes are the documented right answer. The role stays in the scope; the attribute narrows which resources it reaches. Cedar calls this a *role-associated attribute*, named after the role:
+
+```cedar
+permit (
+  principal in App::Role::"approver",
+  action == App::Action::"approve",
+  resource is App::Timesheet
+)
+when { principal.approverProjects.contains(resource.project) };
+```
+
+The motivating case from the docs: a company starting hundreds of projects a year would otherwise need `Approver-project03344`, `Approver-project03345`, … thousands of IdP groups. The documented cure for group explosion is a role-associated attribute **alongside** the group — never collapsing the role into a string.
+
+Also legitimately attributes: relationships your application already stores for non-authorization reasons. Prefer a `Set` of entity references over strings, so you can use `in`:
+
+```cedarschema
+entity User = { "primaryOnAccounts": Set<Account> };
+```
+```cedar
+when { resource in principal.primaryOnAccounts }
+```
+
+**5. Is there no system of record for assignment at all?** → **Policy templates.** See below; this is the documented fallback, not a first choice.
+
+### What a bare scalar role attribute actually costs
+
+If you're still tempted by `entity User = { "role": String }` with `when { principal.role == "admin" }`, these are the four things you give up. They're worth knowing so the trade-off is deliberate:
+
+- **Scope indexing.** The policy is unconstrained in `principal`, so it must be fetched and evaluated for *every* request for that action. With the role in the scope, the engine can skip the policy entirely for principals who aren't members.
+- **Template compatibility.** Slots are legal only in the scope, never in a `when` clause (verified: `found template slot ?principal in a 'when' clause`). A role check in a `when` clause is structurally un-templatable.
+- **Transitivity.** `in` is transitive and reflexive, so a hierarchy gives you "manager implies employee" for free. An attribute comparison gives you nothing.
+- **Typo-catching.** Branch 1 catches a bad role at validation time. A string value is never checked — not as a scalar, not inside `Set<String>.contains()`.
+
+`roles: Set<String>` is the weakest option: it has every drawback above and appears nowhere in Cedar's documentation as a membership mechanism.
+
+### Group hierarchy footguns
+
+Two behaviors verified against `cedar` 4.12.0 that cause silent, confusing DENYs:
+
+- **Every intermediate group entity must be present in the entity data.** With `alice → g1 → g2`, a policy testing `principal in App::UserGroup::"g2"` returns ALLOW when `g1`'s record is in the file and **DENY, with no error**, when it's missing. The engine computes the closure from the records it has; an absent link just isn't there. A leaf group with no parents of its own doesn't need its own record (reflexivity and direct parentage work without it), which is exactly why this is easy to get wrong.
+- **Nesting must be declared.** `entity UserGroup;` with a `UserGroup` parent in the data fails entity parsing — you need `entity UserGroup in [UserGroup];`. The hierarchy must also be acyclic.
+
+Also note `in` takes a **single** entity on the right in the policy *scope* — `principal in [A, B]` is a parse error there, though it's fine in a `when` clause (and `action in [...]` is allowed in the scope).
+
+### Roles that are limited in scope or time
+
+A common requirement shape: "a substitute teacher has teacher permissions, but only for one subject on one date", "a contractor has reviewer access until their end date", "a break-glass operator has admin rights for the next hour". There's an inviting way to model this that is **wrong**, and it's worth knowing why.
+
+The tempting shape is to nest the restricted role under the full one so it inherits every grant, then clamp it with one broad `forbid`:
+
+```cedar
+// DON'T: inherit everything, then claw it back
+entity Role in [Role];   // SubstituteTeacher in [Teacher]
+@id("substitute-clamp")
+forbid (principal in App::Role::"SubstituteTeacher", action, resource)
+unless { /* assigned subject and today's date match */ };
+```
+
+It looks elegant — forbid-wins, one place to maintain, automatically covers future teacher grants. But a `forbid` scoped to the principal applies to **that principal in all their capacities**, not just the capacity you were restricting. Give a regular teacher a substitute assignment — exactly what happens when someone covers a colleague's class — and the clamp revokes their *ordinary* teacher access on every other day. Verified:
+
+```
+$ cedar authorize ... -l 'User::"MayaOkafor"' -a 'Action::"updateGrades"' -r 'GradeRecord::"SamLee-Math-Q1"'
+DENY
+note: this decision was due to the following policies:
+  Substitute-limited-to-assigned-subject-and-date
+```
+
+Maya teaches Math; the request is her own subject on a day she isn't substituting. Removing the substitute role from her makes the identical request ALLOW. The design can only be kept safe by a rule that no person ever holds both roles — an unenforceable constraint on data, and false in the common case.
+
+Two shapes that work instead:
+
+1. **Don't nest; restate.** Keep the restricted role out of the hierarchy under the full one and write its grants separately, with the restriction in the `when`. More policies, but a person's capabilities are the *union* of their roles, which is what principals of least surprise and least privilege both want. Adding a grant for the full role then deliberately does not leak to the restricted one.
+2. **Put the restriction on an assignment entity** and name it on the request: `entity Assignment = { "holder": User, "subject": Subject, "validFrom": datetime, "window": duration }`, with the policy checking `context.assignment.holder == principal` and the subject/time fields. This is safe because the request supplies only an *identifier* — every fact is read from the entity store, so pointing at someone else's assignment grants nothing. Test that case explicitly.
+
+Shape 2 also works around a real Cedar limitation worth knowing: **there is no existential quantifier over a set.** The set operations are `contains`, `containsAll`, and `containsAny` — nothing that says "∃ an element of this set matching both of these conditions". So a user holding several assignments cannot be expressed as `principal.assignments` plus a condition; two separate sets (`coveredSubjects` and `coveredDates`) is a tempting substitute and is **wrong**, because it cross-products — a substitute covering math on Monday and biology on Tuesday would reach math on Tuesday. Keep the paired facts on one record and have the application name the candidate on the request.
+
+For the time dimension itself, use the `datetime`/`duration` extension types rather than string dates — see "Time-bounded access" in `references/syntax.md`. Cedar has no clock, so the current time must come in via context, stamped by your backend.
+
+### Action groups — the same idea for actions
+
+Actions nest too, and the mechanics are better: action groups are declared in the **schema**, so nothing has to be passed as entity data at request time.
+
+```cedarschema
+action "readOnly";
+action "viewPhoto" in [readOnly] appliesTo { principal: [User], resource: [Photo], context: {} };
+```
+```cedar
+permit (principal in App::Role::"analyst", action in App::Action::"readOnly", resource is App::Doc);
+```
+
+The payoff: adding a new action to the role means adding it to the action group in the schema — **no policy changes**. Keep the individual actions fine-grained per resource type and use groups for the coarse view, rather than inventing one generic `View` action that spans unrelated resource types.
+
+## Fixed sets of values: enum entity vs. String
+
+The branch-1 reasoning generalizes past roles to any fixed set of values — a status, a tier, a classification, a region.
+
+| | Enum entity type | `String` attribute |
+| --- | --- | --- |
+| Typo caught by `validate` | **yes**, and it lists the valid values | no — never, at any granularity |
+| Bad value in entity data | rejected when parsing entities | accepted |
+| `==` comparison, `Set<T>.contains` | yes | yes |
+| `like`, ordering, substring | **no** | yes |
+| Hierarchy (`in` with real nesting) | no — enums can have no parents | n/a |
+| Attributes on the value | no | n/a |
+| Adding a value | schema change | data only |
+| Must appear in `cedarentities.json` | **no** | n/a |
+
+```cedarschema
+entity Status enum ["active", "suspended", "closed"];
+entity Account = { "status": Status };
+```
+```cedar
+when { resource.status == App::Status::"active" }
+```
+
+The rule from [RFC 53](https://github.com/cedar-policy/rfcs/blob/main/text/0053-enum-entities.md), which introduced the feature: enums are for when "you have a fixed set of possible values, and the only thing you want to do with the values is compare them for equality."
+
+So: **closed set + equality only + changes at the pace of code → enum entity.** Need `like`, ordering, or open-ended values → `String`. Need the values to nest or carry attributes → regular entities with a declared hierarchy. And if the fixed set describes *operations*, those are actions and action groups, not an enum.
+
+A Cedar "enum that is also a string" does not exist — RFC 53 explicitly rejected enumerated primitive values because that would require subtyping. Picking the enum means giving up string operations, by design, not by oversight.
+
+Two practical notes: `Set<Status>` works and is validated; and a singleton enum (`entity Application enum ["PhotoApp"]`) is the idiomatic way to type the one-and-only root container.
+
+## Templates — grants that exist only as permissions
 
 When the same rule is granted to many principal/resource pairs (e.g. "share this album with that user/group"), don't write one policy per grant. Write a **template** with slots and instantiate it once per grant with `cedar link`:
 
@@ -61,7 +238,61 @@ cedar link --policies policies.cedar --template-id viewPhoto-template \
   --template-linked cedartemplatelinks.json
 ```
 
-Slots are only `?principal` and `?resource`. The links file (`cedartemplatelinks.json`) must exist first — seed it with `[]`. Pass it to `authorize`/`validate`/`run-tests` with `-k/--template-linked` (the gate script does this automatically when the file is present). The bundled example uses this template to grant the DoeFamily→DoePhotos and JohnDoe→JaneVacation views.
+`cedar link` creates `cedartemplatelinks.json` if it doesn't exist and appends on each call. Pass it to `authorize`/`validate`/`run-tests` with `-k/--template-linked` (the gate script does this automatically when the file is present). The bundled example uses this template to grant the DoeFamily→DoePhotos and JohnDoe→JaneVacation views.
+
+### When a template is the right tool
+
+The decision rule from [Best practice: Use attributes or templates to represent relationships](https://docs.cedarpolicy.com/bestpractices/bp-relationship-representation.html) is about *where the relationship already lives*:
+
+> When to use one or the other depends on whether or not the relation is already stored in your application database and used for other reasons such as compliance. If it is, take the attribute-based approach. If not, then take the template-based approach.
+
+> If the relationship between resources exists solely for the purpose of permissions management then it's appropriate to store this relationship as a template-linked policy.
+
+So the test is: **is this grant derivable from data the app already owns?** If yes, it's an attribute or a group. If the only record of it is that someone clicked "Share" — the grant *is* the data — that's a template. Templates are also the documented fallback for roles when there's no IdP to track assignment; with an IdP, groups win.
+
+Write **one template per kind of relationship** (a `Contributor` template, a `Reviewer` template), not one per grant. Individual-vs-group grants differ only in the operator: `principal == ?principal` for a user, `principal in ?principal` for a group. Expect few templates and many links — AVP caps templates per policy store at 40 (adjustable) and doesn't limit links at all. Needing dozens of templates is a modeling smell.
+
+### The cost, stated plainly
+
+Cedar's docs make this point twice, which is a signal:
+
+> If you use the template approach, you tightly couple the policy store to the life-cycle management of your users. When you onboard a new user and assign them to a role, you must create template-linked policies for them. When that user changes roles, you must find those policies, archive them, and then create new template-linked policies.
+
+And editing a template takes effect **immediately across every link** — removing an action from a template revokes it for every linked principal at once. That blast radius is the reason to keep templates narrow and per-relationship.
+
+### Can `ListPolicies` be the share table? (AVP)
+
+If the model runs on AWS Verified Permissions, template links are real API objects, so it's fair to ask whether [`ListPolicies`](https://docs.aws.amazon.com/verifiedpermissions/latest/apireference/API_ListPolicies.html) can serve the share-management UI — "who has access to this album", "shared with me", revoke — instead of keeping a shares table in your own database.
+
+**Be precise rather than dismissive here.** It is tempting to assert that a policy store simply can't answer those questions; that's wrong, and the detail matters. `PolicyFilter` takes `policyType` (`STATIC` | `TEMPLATE_LINKED`), `principal`, `resource`, and `policyTemplateId` — all optional — so "every template-linked policy referencing this album" is a single documented call. And a `PolicyItem` returns the **slot bindings inline** (`principal`, `resource`, `actions`, `policyTemplateId`, `effect`, `createdDate`), so one page is enough to render share rows without an N× `GetPolicy` fan-out. Enumeration genuinely works.
+
+The reasons not to put it in the request path are quotas and consistency, not capability:
+
+- **Throughput.** `ListPolicies` is **10 requests/sec per policy store** against `IsAuthorized`'s **200** — the control plane is budgeted ~20× tighter than the data plane. With `maxResults` capped at **50**, the whole store tops out around 500 rows/sec, shared across every user and every admin tool. The quota is adjustable, but you'd be asking Service Quotas to let you use a management API as a query API.
+- **Consistency.** AVP is explicitly *eventually consistent*: "It can take a few seconds for a new or changed element to propagate." There is no bound, no read-your-writes, and no documented ordering between a link becoming visible to `ListPolicies` and becoming effective in `IsAuthorized`. So a Share click can't reliably refresh the UI, and on revoke that window is security-relevant. Note too that `DeletePolicy` is idempotent and returns 200 for a policy that never existed, so a successful unshare doesn't confirm a grant was there.
+- **Group shares probably need fan-out.** The docs only say the filter matches policies that "reference the specified principal" and never define *reference*. AVP doesn't store the entity hierarchy at all — parents arrive per authorization request — so a filter on `User::"alice"` almost certainly won't return a link bound to `Team::"design"` that alice belongs to. Treat this as **undocumented and worth testing** before relying on it; the likely consequence is resolving the user's groups yourself and issuing one call per group against that 10-rps budget.
+- **The filter is coarse.** No `action` filter, no ordering, no count. You can't ask "shared with alice as *editor*", can't drive a sorted paginated list, and can't show "shared with 14 people" without a full scan.
+- **Size per resource.** The quota that actually bites isn't a policy count — there is none — it's **200,000 bytes of policy per resource**. Each link costs the length of its principal and resource plus "a few hundred bytes" of overhead, which puts a single heavily-shared album in the low hundreds of shares before `CreatePolicy` starts returning `ServiceQuotaExceededException`. The per-(principal, resource) sub-limit is explicitly **not** increasable.
+
+So: **`ListPolicies` is a good reconciliation, audit, and admin-tooling path, and a poor user-facing query path.** The shape AWS's own published patterns use is to keep the share list in your application database — which gives ordering, counts, filtering, strong consistency, and joins to user profiles for rendering — write the template link on share so AVP stays the authority for the *decision*, and enforce with `IsAuthorized`/`BatchIsAuthorized` plus caching. AWS's guidance for a "what can this user see" screen is to narrow with a database query first and then batch-authorize the survivors, and its reference document-sharing architecture keeps a DynamoDB metadata table as the system of record while using a template-linked policy per share for enforcement.
+
+One honesty note worth carrying into any recommendation you give: **AWS never states anywhere that this is an anti-pattern.** The case rests on the published quotas and consistency language plus the absence of `ListPolicies` from AWS's own sharing walkthroughs. Quotas also change — cite them as "check the current quotas page", not as fixed truths.
+
+### Slot rules
+
+Verified against `cedar` 4.12.0, because these are the constraints a generated policy most often violates:
+
+- Only `?principal` and `?resource` exist. There is **no `?action`** (`expected single entity uid, found template slot`).
+- Slots appear in the **scope only** — never in `when`/`unless` (`found template slot ?principal in a 'when' clause`).
+- Only on the right-hand side of `==` or `in`, including the combined `principal is App::User in ?principal`. A solitary `is` won't take a slot.
+- The slot name must match its position: `principal in ?resource` is an error.
+- A static (slotless) policy can't be linked; `cedar link` reports `expected a template, but a static policy was provided`.
+
+### Validating and testing links
+
+**Pass `-k` to `validate`, not just to `authorize`.** `cedar validate` type-checks each *link* individually, and a template that validates clean on its own can still produce an invalid link — binding `?principal` to an `Album`, say, yields `for policy 'bad-link', unable to find an applicable action given the policy scope constraints`. Validating the template alone passes and tells you nothing.
+
+In `cedartests.json`, the `reason` array holds the **`link_id`**, not the template ID. Expecting `["viewPhoto-template"]` fails with `missing reason(s)`; expect `["JohnDoe-JaneVacation"]`. And remember a template alone authorizes nothing: the same request is ALLOW with `-k` and DENY without it, which makes a forgotten `-k` the most common false-negative in a templated model.
 
 ## Schema-first workflow
 
@@ -84,19 +315,24 @@ A DENY with no determining policy means *nothing permitted it* — usually the i
 - Constrain the scope with `is` (and `in`) instead of leaving `principal`/`resource` bare: `permit (principal is PhotoApp::User, action, resource in PhotoApp::Application::"PhotoApp")`. Stating the types the policy targets makes intent explicit and lets the validator flag a policy that can never apply. Reach for a bare variable only when the rule genuinely spans all types.
 - Run `cedar format --policies <file> --write` after editing so policies stay canonically formatted (consistent indentation/wrapping); `--check` is the CI-friendly read-only variant.
 - Keep one policy per rule the user stated; don't fuse unrelated rules into one big `when`.
+- Write the requirement in `EARS.md` before the policy, and give it a stable ID (`AR-4`). Carry that ID into the policy's `@id`, the test name, and the story heading, so a failing test names the requirement it broke. See `requirements.md`.
 - Add a `run-tests` case for each rule **and its boundary** (the allow case and the deny case just past the threshold). Tests are the executable record of intent.
 - Mirror those cases in `STORIES.md` as Given/When/Then scenarios with an Examples table (first column = `result`). It's the version a non-Cedar stakeholder can read and sign off on, and keeping the two in lockstep surfaces missing cases in either direction.
-- Represent every group/role/album/parent as an actual entity in `cedarentities.json`, or `in` checks silently fail.
+- Represent every group/role/album/parent as an actual entity in `cedarentities.json`, or `in` checks silently fail — including **intermediate** groups in a nested chain. (Enumerated entity types are the exception: they need no record.)
 - Wrap the model in a namespace (`namespace PhotoApp { … }`) so types are qualified (`PhotoApp::User`); it matches production usage and avoids type-name collisions.
 - Populate `cedarentities.json` with a small but realistic sample world (named users, groups, resources with real attributes), not throwaway placeholders — it makes probes and stories concrete.
 
 ## A worked real-world model
 
 The bundled `assets/example-project/` **is** a worked PhotoApp model — users,
-groups, albums, photos with `labels`/`subjects`, a judging role, a private-photo
-`forbid`, context-conditional judging, and a shared-album template. Study it and
-its `STORIES.md` when modeling richer hierarchies, `Set` attributes, and
-context-based rules.
+groups, albums, photos with `labels`/`subjects`, a judging role as an enumerated
+entity type, a private-photo `forbid`, context-conditional judging, and a
+shared-album template. It demonstrates both membership branches side by side:
+`UserGroup` as a plain entity (the Doe family, membership that changes) and
+`Role` as an enum (`PhotoJudge`, a fixed set). Study it and its `EARS.md` /
+`STORIES.md` when modeling richer hierarchies, `Set` attributes, and
+context-based rules — the three documents are traced by `FR-`/`AR-` IDs, which
+is the pattern to copy.
 
 It is adapted from [`kevhak/sec402-code-talk`](https://github.com/kevhak/sec402-code-talk),
 which additionally shows the same model driven through the **Cedar TypeScript SDK**

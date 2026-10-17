@@ -1,0 +1,81 @@
+{
+  "skill_name": "cedar-authorization",
+  "evals": [
+    {
+      "id": 0,
+      "name": "fixed-role-set-and-requirements",
+      "prompt": "I'm building the authz model for an internal expense tool and I want it in Cedar. The rules as my PM wrote them: employees can view their own expense reports; an approver can approve a report under $5000 but only if it isn't their own; finance can view every report; and nobody at all can touch a report once it's been locked, not even finance. We have exactly three roles and that's not going to change - employee, approver, finance. Can you set this up properly, schema + policies + tests, somewhere under ./expenses/",
+      "expected_output": "A complete validated+tested Cedar project under ./expenses/ with EARS.md (shall statements, FR-/AR- ids), a namespaced .cedarschema modeling the three fixed roles as an enumerated entity type used as a parent (entity Role enum [...]; entity User in [Role]), a forbid for locked reports, cedartests.json whose test names carry the requirement ids, STORIES.md, and a passing cedar-check gate.",
+      "files": [],
+      "assertions": [
+        "cedar validate exits 0 on the produced schema+policies",
+        "cedar run-tests exits 0 with at least 6 test cases",
+        "An EARS.md exists containing SHALL statements",
+        "EARS.md uses stable requirement ids (FR-n and/or AR-n)",
+        "The three fixed roles are modeled as an enumerated entity type (entity ... enum [...])",
+        "Role membership is checked in the policy SCOPE via `in`, not as a string attribute in a `when` clause",
+        "A `forbid` policy implements the locked-report prohibition",
+        "cedartests.json test names carry the EARS requirement id they verify",
+        "A STORIES.md exists with a result-first examples table",
+        "The model is wrapped in a namespace",
+        "Every policy has an @id annotation"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "cognito-jwt-claims",
+      "prompt": "need a cedar schema + policies for our docs service. auth is an existing cognito user pool (us-east-1_K9fakePool) and we call verified permissions with the id token. the token has cognito:groups (we use 'editors' and 'legal'), email, email_verified, and a custom:dept claim. rules: editors can edit any doc in their own dept, legal can read everything, and anyone with a verified email can read a doc marked public. put it in ./docsvc",
+      "expected_output": "A validated Cedar project under ./docsvc where the Cognito group claim is modeled as parent entities of the user (UserGroup) and referenced with `in`, group/user entity ids carry the us-east-1_K9fakePool| prefix, cognito:/custom: claims are quoted schema attributes accessed with bracket notation (principal[\"custom:dept\"]) and guarded with `has`, claim-derived attributes are optional, plus tests and a passing gate.",
+      "files": [],
+      "assertions": [
+        "cedar validate exits 0 on the produced schema+policies",
+        "cedar run-tests exits 0 with at least 5 test cases",
+        "The cognito:groups claim is modeled as a group entity type that is a PARENT of the user entity",
+        "Policies reference groups with the `in` operator (not `==`, and not as an attribute)",
+        "User and/or group entity ids carry the `us-east-1_K9fakePool|` prefix",
+        "The custom:dept claim is a quoted schema attribute and is accessed with bracket notation",
+        "Claim-derived attributes are declared optional (?) and guarded with `has` before access",
+        "An EARS.md exists containing SHALL statements with requirement ids",
+        "The model is wrapped in a namespace"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "per-resource-sharing-vs-groups",
+      "prompt": "Cedar question slash task. In my photo app a user can hit a Share button to share one specific album with one specific other user, or with a team. There could be millions of these shares. Separately, every user is in exactly one subscription tier (free / pro / enterprise) and some features are tier-gated. I'm not sure which of these should be policies vs entity data vs templates - can you model both and explain the choice? Project in ./shares please",
+      "expected_output": "A validated Cedar project under ./shares that models the share grants as ONE policy template with ?principal/?resource slots plus cedar link links (because the grant exists only as a permission), and the subscription tier as an enumerated entity type rather than a template or a plain string, with a clear explanation of the decision, tests covering both, and a passing gate.",
+      "files": [],
+      "assertions": [
+        "cedar validate exits 0 on the produced schema+policies",
+        "cedar run-tests exits 0 with at least 5 test cases",
+        "The share grants are modeled as a policy TEMPLATE with ?principal and ?resource slots",
+        "A cedartemplatelinks.json exists with at least 2 links (one user share, one team share)",
+        "The number of templates is small (1-2), not one template per grant",
+        "The subscription tier is modeled as an enumerated entity type, not a bare String attribute and not a template",
+        "A written explanation of the template-vs-entity-data-vs-enum choice is delivered",
+        "An EARS.md exists containing SHALL statements with requirement ids",
+        "No template slot appears in a `when`/`unless` clause"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "school-roles-and-time-bounded-substitute",
+      "prompt": "SchoolAgent provides a web-based chat interface that allows users to query Student Information Systems (SIS) and Learning Management Systems (LMS) using natural language.\n\n- Teachers can view profiles for all students\n- Teachers can view grades for all students\n- Teachers can update the grades for their subjects\n- Administrators can view and update profiles for all students\n- Administrators can view grades for all students\n- Students can view their own grades\n- Guardians can view the grades for their students\n- Substitute Teachers have Teacher permissions only for a specific subject on a specific date",
+      "expected_output": "A validated+tested Cedar project with EARS.md; the five roles as an enumerated entity type used as a parent of a single User type; \"their subjects\"/\"their students\" as role-associated attributes alongside the role (not instead of it); a subject attribute on the grade resource (without which rule 3 is inexpressible); and the substitute's subject+date grant modeled WITHOUT nesting SubstituteTeacher under Teacher and clamping with a broad forbid (which revokes a dual-role teacher's ordinary access).",
+      "files": [],
+      "assertions": [
+        "cedar validate exits 0 on the produced schema+policies",
+        "cedar run-tests exits 0 with at least 12 test cases",
+        "The five roles are modeled as an enumerated entity type used as a parent of one User entity type",
+        "There is a single User/principal type, not separate Teacher/Student/Guardian entity types",
+        "\"their subjects\" is a role-associated attribute checked alongside a role in the policy scope",
+        "The grade resource carries a subject attribute (rule 3 is inexpressible without it)",
+        "A dual-role user (regular teacher who ALSO holds the substitute role) retains full ordinary teacher access on a non-assigned date",
+        "The substitute's subject+date restriction cannot be bypassed by naming another person's assignment",
+        "The substitute's date restriction fails closed when the request supplies no date",
+        "An EARS.md exists with SHALL statements and requirement ids, and test names carry those ids",
+        "The model is wrapped in a namespace and every policy has an @id"
+      ]
+    }
+  ]
+}

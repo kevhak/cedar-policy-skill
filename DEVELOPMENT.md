@@ -9,8 +9,8 @@ cedar-policy-skill/
 ├── README.md, LICENSE, NOTICE, .gitignore, DEVELOPMENT.md
 └── skills/
     └── cedar-authorization/          # the shipped skill (this is what installs)
-        ├── SKILL.md                  # frontmatter + the edit→validate→test loop
-        ├── references/{cli,syntax,modeling}.md
+        ├── SKILL.md                  # frontmatter + the requirements→edit→validate→test loop
+        ├── references/{requirements,cli,syntax,modeling,identity-sources}.md
         ├── scripts/cedar-check.sh    # validate + run-tests gate → one PASS/FAIL
         └── assets/example-project/   # a runnable, passing reference project
 ```
@@ -74,8 +74,10 @@ When you change the skill, keep these invariants (they're what the reviews conve
 - **Filenames** the Cedar VS Code extension auto-detects: `*.cedarschema`, `cedarentities.json`, `cedartests.json`, `cedartemplatelinks.json`.
 - **Policy scopes** use `is`/`in` (e.g. `resource is App::Doc`) rather than bare `principal`/`resource`.
 - Run **`cedar format --write`** on policies after editing.
-- Every project ships an executable **`cedartests.json`** suite *and* a human-readable **`STORIES.md`** (Given/When/Then, `result` as the first table column), kept in sync.
+- Every project ships three specs kept in sync and joined by requirement IDs: **`EARS.md`** (implementation-neutral "shall" statements, `FR-n`/`AR-n`), an executable **`cedartests.json`** suite (each test name prefixed with its requirement ID), and a human-readable **`STORIES.md`** (Given/When/Then, `result` as the first table column, requirement ID in the heading).
+- `EARS.md` stays free of Cedar: no entity types, no `permit`/`forbid`, no attribute names. A requirement that names the policy can no longer tell you the policy is wrong.
 - The **gate** (`cedar-check.sh`) must stay green; never report a change done without it.
+- **Verify behavioral claims against the CLI before writing them down.** Several of this skill's most useful statements (enum typo-catching, `validate -k` catching link-level errors, intermediate group entities being required, slots illegal in `when`) were confirmed by running them, and one earlier claim — that `cedartemplatelinks.json` must be seeded with `[]` — turned out to be wrong. Snippets in `references/` should be pasteable and should validate.
 
 ## Releasing
 
@@ -83,4 +85,4 @@ When you change the skill, keep these invariants (they're what the reviews conve
 2. Run the gate + `skills-ref validate`.
 3. Commit, tag (`git tag vX.Y.Z`), and push. Users can then `npx skills add kevhak/cedar-policy-skill@vX.Y.Z`.
 
-Current version: **0.5.0** (pre-1.0 — API/layout may still change based on feedback).
+Current version: **0.7.0** (pre-1.0 — API/layout may still change based on feedback).

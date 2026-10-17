@@ -1,6 +1,12 @@
 namespace PhotoApp {
   entity Album;
-  entity Role;
+  // A fixed, closed set of role names (FR-3) -> enumerated entity type, so a
+  // misspelled role in a policy fails `cedar validate` instead of denying
+  // silently. Enum entities take no attributes/parents and need no record in
+  // cedarentities.json. Requires cedar >= 4.4.
+  entity Role enum ["PhotoJudge"];
+  // Group membership changes at runtime (FR-2) -> a plain entity type, so
+  // adding a member is a data change with no policy edit.
   entity UserGroup;
   entity User in [UserGroup, Role];
   entity Photo in [Application, Album] = {

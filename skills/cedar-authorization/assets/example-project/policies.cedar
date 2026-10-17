@@ -1,4 +1,4 @@
-// allow resource.owner full access to Photos
+// AR-1/AR-2/AR-3: allow resource.owner full access to Photos
 @id("Photo-owner")
 permit (
   principal is PhotoApp::User,
@@ -10,7 +10,7 @@ permit (
 )
 when { resource.owner == principal };
 
-// deny access to private Photos from non-owner
+// AR-6: deny access to private Photos from non-owner (forbid overrides any grant)
 @id("Photo-labels-private")
 forbid (
   principal is PhotoApp::User,
@@ -20,7 +20,7 @@ forbid (
 when { resource.labels.contains("private") }
 unless { resource.owner == principal };
 
-// allow entity subjects to view Photos
+// AR-8: allow the users listed in a Photo's subjects to view it
 @id("Photo-subjects")
 permit (
   principal is PhotoApp::User,
@@ -29,7 +29,8 @@ permit (
 )
 when { resource has subjects && resource.subjects.contains(principal) };
 
-// conditionally allow PhotoJudge to view "contest" Photos
+// AR-7: conditionally allow PhotoJudge to view "contest" Photos
+// Role is an enum entity type, so a typo here (PhotoJudg) fails cedar validate.
 @id("PhotoJudge")
 permit (
   principal in PhotoApp::Role::"PhotoJudge",
@@ -39,6 +40,9 @@ permit (
 when { resource.labels.contains("contest") }
 when { context has judgingSession && context.judgingSession == true };
 
+// AR-4/AR-5: share an album with a group or an individual user. One template,
+// many links (see cedartemplatelinks.json) -- the grant exists only as a
+// permission, which is what makes a template the right tool here.
 @id("viewPhoto-template")
 permit (
   principal in ?principal,

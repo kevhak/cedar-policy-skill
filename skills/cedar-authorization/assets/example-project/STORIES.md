@@ -1,15 +1,22 @@
 # Access stories — PhotoApp
 
-Human-readable spec of who may do what. Each story is Given/When/Then; the
-Examples table's first column is the expected `result` (ALLOW/DENY), and each row
-corresponds to a case in `cedartests.json`. This mirrors the model in
+Human-readable spec of who may do what. Each story is Given/When/Then and cites
+the requirement from [`EARS.md`](EARS.md) it realizes; the Examples table's first
+column is the expected `result` (ALLOW/DENY), and each row corresponds to a case
+in `cedartests.json` carrying the same requirement ID in its test name. This
+mirrors the model in
 [`kevhak/sec402-code-talk`](https://github.com/kevhak/sec402-code-talk).
 
 Entities: users **JaneDoe**/**JohnDoe** (in group `DoeFamily`), **JorgeSouza**
 (in role `PhotoJudge`); photos in albums `DoePhotos` and `JaneVacation`; a photo
 carries `owner`, optional `subjects`, and `labels` (e.g. `private`, `contest`).
 
-## Story: family album members can view its photos (RBAC via a template link)
+`UserGroup` is a plain entity type because membership changes at runtime (FR-2);
+`Role` is an enumerated entity type (`enum ["PhotoJudge"]`) because the set of
+role names is fixed (FR-3), which makes a misspelled role a `cedar validate`
+error rather than a silent DENY.
+
+## Story (AR-4): family album members can view its photos (RBAC via a template link)
 
 Given a user in `DoeFamily` and a photo in the `DoePhotos` album
 When they view it
@@ -21,21 +28,23 @@ Then access is allowed (granted by the `DoeFamily-DoePhotos` template link)
 | ALLOW  | JohnDoe    | DoeFamily | JaneDoe.jpg | DoePhotos |
 | DENY   | JorgeSouza | —         | JaneDoe.jpg | DoePhotos |
 
-## Story: owners have full control of their own photos
+The DENY row is FR-10 (default deny): no grant applies to JorgeSouza here.
+
+## Story (AR-1, AR-2, AR-3): owners have full control of their own photos
 
 Given a photo owned by a user
 When that user views, edits, or deletes it
 Then access is allowed; a non-owner gets view-only at most (no edit/delete)
 
-| result | User    | Action | Photo       | owner   |
-| ------ | ------- | ------ | ----------- | ------- |
-| ALLOW  | JaneDoe | view   | JaneDoe.jpg | JaneDoe |
-| ALLOW  | JaneDoe | edit   | JaneDoe.jpg | JaneDoe |
-| ALLOW  | JaneDoe | delete | JaneDoe.jpg | JaneDoe |
-| DENY   | JohnDoe | edit   | JaneDoe.jpg | JaneDoe |
-| DENY   | JohnDoe | delete | JaneDoe.jpg | JaneDoe |
+| result | User    | Action | Photo       | owner   | requirement |
+| ------ | ------- | ------ | ----------- | ------- | ----------- |
+| ALLOW  | JaneDoe | view   | JaneDoe.jpg | JaneDoe | AR-1        |
+| ALLOW  | JaneDoe | edit   | JaneDoe.jpg | JaneDoe | AR-2        |
+| ALLOW  | JaneDoe | delete | JaneDoe.jpg | JaneDoe | AR-3        |
+| DENY   | JohnDoe | edit   | JaneDoe.jpg | JaneDoe | FR-10       |
+| DENY   | JohnDoe | delete | JaneDoe.jpg | JaneDoe | FR-10       |
 
-## Story: private photos are hidden from everyone but the owner (forbid wins)
+## Story (AR-6): private photos are hidden from everyone but the owner (forbid wins)
 
 Given a photo labeled `private`
 When someone who is not the owner tries to view it
@@ -47,7 +56,7 @@ Then access is denied — even if another policy would have granted it
 | DENY   | JohnDoe | nightclub.jpg | yes     | JaneDoe | album grant overridden       |
 | DENY   | Jorge…  | nightclub.jpg | yes     | JaneDoe | not owner/subject            |
 
-## Story: an album can be shared with a specific user (template link)
+## Story (AR-5): an album can be shared with a specific user (template link)
 
 Given the `JohnDoe-JaneVacation` template link
 When JohnDoe views a (non-private) photo in `JaneVacation`
@@ -58,7 +67,10 @@ Then access is allowed
 | ALLOW  | JaneDoe | sunset.jpg | JaneVacation | no      |
 | ALLOW  | JohnDoe | sunset.jpg | JaneVacation | no      |
 
-## Story: people pictured in a photo can view it (ABAC over a Set)
+(The JaneDoe row is AR-1 — she owns the photo — and is listed here to show the
+album grant isn't what she relies on.)
+
+## Story (AR-8): people pictured in a photo can view it (ABAC over a Set)
 
 Given a photo whose `subjects` set contains a user
 When that user views it
@@ -68,7 +80,7 @@ Then access is allowed
 | ------ | ---------- | ---------- | ----------------- |
 | ALLOW  | JorgeSouza | Judges.jpg | JorgeSouza        |
 
-## Story: a judge can view contest photos only during a judging session (context)
+## Story (AR-7): a judge can view contest photos only during a judging session (context)
 
 Given a user in role `PhotoJudge` and a photo labeled `contest`
 When they view it

@@ -1,6 +1,6 @@
 [
   {
-    "name": "DoePhotos: JaneDoe views JohnDoe.jpg -> allow (DoeFamily group, via template link)",
+    "name": "AR-4: JaneDoe (DoeFamily) views JohnDoe.jpg in DoePhotos -> allow (group album grant)",
     "request": {
       "principal": "PhotoApp::User::\"JaneDoe\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -65,14 +65,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -137,7 +129,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -162,7 +156,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -218,11 +214,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["DoeFamily-DoePhotos"],
+    "reason": [
+      "DoeFamily-DoePhotos"
+    ],
     "num_errors": 0
   },
   {
-    "name": "DoePhotos: JohnDoe views JaneDoe.jpg -> allow (DoeFamily group)",
+    "name": "AR-4: JohnDoe (DoeFamily) views JaneDoe.jpg in DoePhotos -> allow (group album grant)",
     "request": {
       "principal": "PhotoApp::User::\"JohnDoe\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -287,14 +285,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -359,7 +349,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -384,7 +376,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -440,11 +434,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["DoeFamily-DoePhotos"],
+    "reason": [
+      "DoeFamily-DoePhotos"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Boundary: JorgeSouza views JaneDoe.jpg -> deny (not in group, not owner/subject)",
+    "name": "FR-10: JorgeSouza views JaneDoe.jpg -> deny (no grant applies; default deny)",
     "request": {
       "principal": "PhotoApp::User::\"JorgeSouza\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -509,14 +505,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -581,7 +569,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -606,7 +596,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -666,7 +658,7 @@
     "num_errors": 0
   },
   {
-    "name": "Owner: JaneDoe views own JaneDoe.jpg -> allow",
+    "name": "AR-1: JaneDoe views own JaneDoe.jpg -> allow",
     "request": {
       "principal": "PhotoApp::User::\"JaneDoe\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -731,14 +723,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -803,7 +787,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -828,7 +814,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -884,11 +872,14 @@
       }
     ],
     "decision": "allow",
-    "reason": ["DoeFamily-DoePhotos", "Photo-owner"],
+    "reason": [
+      "DoeFamily-DoePhotos",
+      "Photo-owner"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Owner: JaneDoe edits own JaneDoe.jpg -> allow",
+    "name": "AR-2: JaneDoe edits own JaneDoe.jpg -> allow",
     "request": {
       "principal": "PhotoApp::User::\"JaneDoe\"",
       "action": "PhotoApp::Action::\"editPhoto\"",
@@ -953,14 +944,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -1025,7 +1008,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1050,7 +1035,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1106,11 +1093,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["Photo-owner"],
+    "reason": [
+      "Photo-owner"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Owner: JaneDoe deletes own JaneDoe.jpg -> allow",
+    "name": "AR-3: JaneDoe deletes own JaneDoe.jpg -> allow",
     "request": {
       "principal": "PhotoApp::User::\"JaneDoe\"",
       "action": "PhotoApp::Action::\"deletePhoto\"",
@@ -1175,14 +1164,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -1247,7 +1228,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1272,7 +1255,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1328,11 +1313,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["Photo-owner"],
+    "reason": [
+      "Photo-owner"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Boundary: JohnDoe edits JaneDoe.jpg -> deny (group grants view only, not edit)",
+    "name": "FR-10: JohnDoe edits JaneDoe.jpg -> deny (album grant covers view only)",
     "request": {
       "principal": "PhotoApp::User::\"JohnDoe\"",
       "action": "PhotoApp::Action::\"editPhoto\"",
@@ -1397,14 +1384,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -1469,7 +1448,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1494,7 +1475,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1554,7 +1537,7 @@
     "num_errors": 0
   },
   {
-    "name": "Boundary: JohnDoe deletes JaneDoe.jpg -> deny",
+    "name": "FR-10: JohnDoe deletes JaneDoe.jpg -> deny (album grant covers view only)",
     "request": {
       "principal": "PhotoApp::User::\"JohnDoe\"",
       "action": "PhotoApp::Action::\"deletePhoto\"",
@@ -1619,14 +1602,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -1691,7 +1666,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1716,7 +1693,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1776,7 +1755,7 @@
     "num_errors": 0
   },
   {
-    "name": "Forbid: JaneDoe views own private nightclub.jpg -> allow (owner exempt from private forbid)",
+    "name": "AR-6: JaneDoe views own private nightclub.jpg -> allow (owner exempt)",
     "request": {
       "principal": "PhotoApp::User::\"JaneDoe\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -1841,14 +1820,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -1913,7 +1884,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1938,7 +1911,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -1994,11 +1969,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["Photo-owner"],
+    "reason": [
+      "Photo-owner"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Forbid-wins: JohnDoe views private nightclub.jpg -> deny (album grant overridden by private forbid)",
+    "name": "AR-6: JohnDoe views private nightclub.jpg -> deny (forbid overrides album grant)",
     "request": {
       "principal": "PhotoApp::User::\"JohnDoe\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -2063,14 +2040,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -2135,7 +2104,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -2160,7 +2131,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -2216,11 +2189,13 @@
       }
     ],
     "decision": "deny",
-    "reason": ["Photo-labels-private"],
+    "reason": [
+      "Photo-labels-private"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Owner: JaneDoe views own sunset.jpg -> allow",
+    "name": "AR-1: JaneDoe views own sunset.jpg -> allow",
     "request": {
       "principal": "PhotoApp::User::\"JaneDoe\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -2285,14 +2260,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -2357,7 +2324,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -2382,7 +2351,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -2438,11 +2409,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["Photo-owner"],
+    "reason": [
+      "Photo-owner"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Template: JohnDoe views sunset.jpg -> allow (JaneVacation album via template link)",
+    "name": "AR-5: JohnDoe views sunset.jpg in JaneVacation -> allow (individual album grant)",
     "request": {
       "principal": "PhotoApp::User::\"JohnDoe\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -2507,14 +2480,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -2579,7 +2544,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -2604,7 +2571,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -2660,11 +2629,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["JohnDoe-JaneVacation"],
+    "reason": [
+      "JohnDoe-JaneVacation"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Context: JorgeSouza (judge) views contest sunset.jpg in session -> allow",
+    "name": "AR-7: JorgeSouza (PhotoJudge) views contest sunset.jpg in session -> allow",
     "request": {
       "principal": "PhotoApp::User::\"JorgeSouza\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -2731,14 +2702,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -2803,7 +2766,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -2828,7 +2793,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -2884,11 +2851,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["PhotoJudge"],
+    "reason": [
+      "PhotoJudge"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Context: JorgeSouza views contest sunset.jpg, session=false -> deny",
+    "name": "AR-7: JorgeSouza views contest sunset.jpg, judgingSession=false -> deny",
     "request": {
       "principal": "PhotoApp::User::\"JorgeSouza\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -2955,14 +2924,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -3027,7 +2988,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -3052,7 +3015,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -3112,7 +3077,7 @@
     "num_errors": 0
   },
   {
-    "name": "Subjects: JorgeSouza views Judges.jpg -> allow (listed as a photo subject)",
+    "name": "AR-8: JorgeSouza views Judges.jpg -> allow (listed among its subjects)",
     "request": {
       "principal": "PhotoApp::User::\"JorgeSouza\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -3177,14 +3142,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -3249,7 +3206,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -3274,7 +3233,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -3330,11 +3291,13 @@
       }
     ],
     "decision": "allow",
-    "reason": ["Photo-subjects"],
+    "reason": [
+      "Photo-subjects"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Forbid: JorgeSouza views private nightclub.jpg -> deny (private, not owner/subject)",
+    "name": "AR-6: JorgeSouza views private nightclub.jpg -> deny (private, not the owner)",
     "request": {
       "principal": "PhotoApp::User::\"JorgeSouza\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -3399,14 +3362,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -3471,7 +3426,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -3496,7 +3453,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -3552,11 +3511,13 @@
       }
     ],
     "decision": "deny",
-    "reason": ["Photo-labels-private"],
+    "reason": [
+      "Photo-labels-private"
+    ],
     "num_errors": 0
   },
   {
-    "name": "Context: JorgeSouza views contest sunset.jpg with no context -> deny (judgingSession absent)",
+    "name": "AR-7: JorgeSouza views contest sunset.jpg, judgingSession absent -> deny",
     "request": {
       "principal": "PhotoApp::User::\"JorgeSouza\"",
       "action": "PhotoApp::Action::\"viewPhoto\"",
@@ -3621,14 +3582,6 @@
       },
       {
         "uid": {
-          "type": "PhotoApp::Role",
-          "id": "PhotoJudge"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::Photo",
           "id": "JaneDoe.jpg"
         },
@@ -3693,7 +3646,9 @@
           }
         ],
         "attrs": {
-          "labels": ["contest"],
+          "labels": [
+            "contest"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",
@@ -3718,7 +3673,9 @@
           }
         ],
         "attrs": {
-          "labels": ["private"],
+          "labels": [
+            "private"
+          ],
           "owner": {
             "__entity": {
               "type": "PhotoApp::User",

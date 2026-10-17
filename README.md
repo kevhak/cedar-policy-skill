@@ -6,10 +6,20 @@ The skill turns plain-English access rules ("owners can edit their own docs", "o
 
 ## What it does
 
+- **Requirements first**: captures the access rules as [EARS](https://alistairmavin.com/ears/) "shall" statements in an `EARS.md`, implementation-neutral and traceable by ID.
 - **Schema-first modeling** in human-readable Cedar syntax, wrapped in a namespace (`App::User::"alice"`).
+- **Membership decision logic**: whether a role belongs in the entity hierarchy as a group, as an enumerated entity type (which makes a misspelled role a `validate` error instead of a silent DENY), or as an attribute that constrains a group.
+- **JWT claim mapping**: asks about the identity source and claim names, and maps OIDC / Amazon Cognito ID- and access-token claims onto the schema.
 - **Validate + test on every edit** via a bundled gate script (`cedar validate` + `cedar run-tests` → one PASS/FAIL).
-- **Executable + readable specs**: a `cedartests.json` suite plus a `STORIES.md` (Given/When/Then tables mirroring the tests).
+- **Executable + readable specs**: a `cedartests.json` suite plus a `STORIES.md` (Given/When/Then tables mirroring the tests), traced back to the requirements.
 - **Debugging guidance** for the classic "unexpected DENY" (reads determining policies with `cedar authorize -v`, isolates conditions with `cedar evaluate`).
+
+The three specs are joined by requirement IDs, so a failing test names the requirement it broke:
+
+```text
+EARS.md requirement  →  policy @id         →  cedartests.json name   →  STORIES.md heading
+    AR-7             →  @id("PhotoJudge")  →  "AR-7: judge views …"  →  "## Story (AR-7): …"
+```
 
 ## Prerequisites
 
@@ -63,23 +73,26 @@ Reload the agent and it will pick up the skill.
 
 ```text
 skills/cedar-authorization/
-├── SKILL.md              # the skill: edit → validate → test loop
+├── SKILL.md              # the skill: requirements → edit → validate → test loop
 ├── references/
+│   ├── requirements.md   # EARS patterns, traceability, interview moves
 │   ├── cli.md            # every cedar subcommand, flags, exit codes
 │   ├── syntax.md         # schema / policy / entities / request syntax
-│   └── modeling.md       # PARC, RBAC/ABAC, templates, debugging
+│   ├── modeling.md       # PARC, membership decisions, enums, templates, debugging
+│   └── identity-sources.md  # OIDC / Cognito JWT claims onto a schema
 ├── scripts/
 │   └── cedar-check.sh    # validate + run-tests gate → single PASS/FAIL
 └── assets/example-project/   # a complete, runnable PhotoApp model to copy:
-    # photoapp.cedarschema, policies.cedar, cedarentities.json,
+    # EARS.md, photoapp.cedarschema, policies.cedar, cedarentities.json,
     # cedartemplatelinks.json, cedartests.json (17 cases), STORIES.md
 ```
 
-The bundled example is a PhotoApp  Cedar model (schema, policies, entities) adapted from
-[`kevhak/sec402-code-talk`](https://github.com/kevhak/sec402-code-talk) covering
-group + role RBAC, owner/subject/label ABAC, a `forbid` that overrides a grant,
-context-conditional access, and a template with links — validated and tested end
-to end (`cedar run-tests` → 17/17).
+The bundled example is a PhotoApp Cedar model (requirements, schema, policies, entities)
+adapted from [`kevhak/sec402-code-talk`](https://github.com/kevhak/sec402-code-talk)
+covering group RBAC, a role as an enumerated entity type, owner/subject/label ABAC,
+a `forbid` that overrides a grant, context-conditional access, and a template with
+links — validated and tested end to end (`cedar run-tests` → 17/17), with every test
+named after the EARS requirement it verifies.
 
 ## Validate the skill
 

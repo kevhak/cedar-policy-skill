@@ -28,12 +28,16 @@ cedar validate --schema photoapp.cedarschema --policies policies.cedar -k cedart
 
 - `-s/--schema <FILE>` (required), `-p/--policies <FILE>` (stdin if omitted)
 - `--schema-format cedar|json` (default cedar), `--policy-format cedar|json`
-- `-k/--template-linked <FILE>` — the `cedar link` output (`cedartemplatelinks.json`); include it whenever the policy set has a template, or the linked grants aren't validated
+- `-k/--template-linked <FILE>` — the `cedar link` output (`cedartemplatelinks.json`); include it whenever the policy set has a template. `validate` type-checks **each link individually**, so a template that passes on its own can still have an invalid link (e.g. `?principal` bound to the wrong type → `for policy 'bad-link', unable to find an applicable action given the policy scope constraints`, keyed by the link ID). Omitting `-k` validates the template body only and reports nothing about the actual grants.
 - `--deny-warnings` — treat warnings as failure (good for CI)
 - `--validation-mode strict|permissive|partial` (default strict; keep strict)
 - Exit `0` = passed, `3` = validation failed (semantic type errors), `1` = IO/parse error. Errors point at the exact line and explain the type mismatch, e.g. "the types Bool and String are not compatible".
 
-Validation catches: attributes that don't exist, wrong types, actions applied to principal/resource types the schema doesn't allow, unknown entity types. **Always validate before authorize/run-tests** — most "why is my policy ignored" bugs are validation errors.
+Validation catches: attributes that don't exist, wrong types, actions applied to principal/resource types the schema doesn't allow, unknown entity types, and bad IDs of **enumerated** entity types.
+
+It does **not** check entity IDs of ordinary types: `principal in App::UserGroup::"tpyo"` and `principal.role == "admni"` both pass validation and then deny silently forever. That asymmetry is the practical argument for modeling a fixed set of role names as an enum — see `references/modeling.md`.
+
+**Always validate before authorize/run-tests** — most "why is my policy ignored" bugs are validation errors.
 
 ## authorize — evaluate one request
 
@@ -94,6 +98,10 @@ Test file = JSON array. **Request EUIDs are strings; entity `uid`/`parents` are 
 
 Fields: `name` (optional), `request` (same shape as `--request-json`), `entities` (same shape as `--entities`), `decision` `"allow"|"deny"`, `reason` (**required** — array of the determining policy `@id`s; use `[]` for a default-deny where no policy applied), `num_errors` (**required** — expected count of erroring policies, usually `0`). Omitting `reason` or `num_errors` fails the whole test file with `missing field \`reason\``. Because `reason` must match exactly, name policies with `@id` and, when unsure, run `cedar authorize -v` on the request to read back the determining policies (a DENY driven by a `forbid` lists that forbid's id; a default-deny lists none → `[]`).
 
+For a template-linked grant, `reason` holds the **link id** (`"JohnDoe-JaneVacation"`), not the template id — expecting the template id fails with `missing reason(s)`.
+
+`name` is printed on every run, so prefix it with the `EARS.md` requirement ID (`"AR-7: judge views contest photo in session -> allow"`) and a failure tells you which requirement broke. Extra keys in a test object are tolerated but never shown, so the name is the place to put it.
+
 Each test carries its **own** entities, so a test is self-contained — you don't reuse the project's `cedarentities.json`. This lets one suite cover many entity arrangements.
 
 ## Other commands
@@ -101,7 +109,7 @@ Each test carries its **own** entities, so a test is self-contained — you don'
 - `cedar format --policies policies.cedar --write` — canonical formatting; `-w` writes in place, `-c` checks without changing (CI). Run after editing policies.
 - `cedar check-parse --policies f.cedar [--schema s --entities e]` — parse-only, no type-checking. Rarely needed; `validate` is stricter.
 - `cedar new --name DIR` — scaffolds a project, **but uses JSON schema (`schema.cedarschema.json`) and placeholder entity names**. For human-syntax projects, prefer the layout in `SKILL.md` over `cedar new`.
-- `cedar link --policies policies.cedar --template-id viewPhoto-template --new-id JohnDoe-JaneVacation --arguments '{"?principal":"PhotoApp::User::\"JohnDoe\"","?resource":"PhotoApp::Album::\"JaneVacation\""}' --template-linked cedartemplatelinks.json` — instantiate a template (appends the link to `cedartemplatelinks.json`). See `references/modeling.md` for templates.
+- `cedar link --policies policies.cedar --template-id viewPhoto-template --new-id JohnDoe-JaneVacation --arguments '{"?principal":"PhotoApp::User::\"JohnDoe\"","?resource":"PhotoApp::Album::\"JaneVacation\""}' --template-linked cedartemplatelinks.json` — instantiate a template. Creates `cedartemplatelinks.json` if absent and appends on each call, so there's no need to seed it. `--template-id` matches the template's `@id`; `--new-id` becomes the link id that shows up in `authorize -v` and test `reason`s. See `references/modeling.md` for templates.
 - `cedar translate-schema --direction cedar-to-json --schema photoapp.cedarschema` — human ⇄ JSON schema. Use `--direction json-to-cedar` to convert a JSON schema to readable syntax. (Comments are dropped.)
 - `cedar translate-policy` — human ⇄ JSON policy syntax.
 - `cedar evaluate '<expr>' -l ... -a ... -r ... [--entities ...]` — evaluate a single Cedar expression against a request; handy for debugging a `when` clause in isolation.
