@@ -31,6 +31,7 @@ cedar validate --schema photoapp.cedarschema --policies policies.cedar -k cedart
 - `-k/--template-linked <FILE>` — the `cedar link` output (`cedartemplatelinks.json`); include it whenever the policy set has a template. `validate` type-checks **each link individually**, so a template that passes on its own can still have an invalid link (e.g. `?principal` bound to the wrong type → `for policy 'bad-link', unable to find an applicable action given the policy scope constraints`, keyed by the link ID). Omitting `-k` validates the template body only and reports nothing about the actual grants.
 - `--deny-warnings` — treat warnings as failure (good for CI)
 - `--validation-mode strict|permissive|partial` (default strict; keep strict)
+- `--level <N>` — also reject any policy that dereferences entities more than `N` steps from the request (see Level validation below). The gate script passes `--level 1` by default.
 - Exit `0` = passed, `3` = validation failed (semantic type errors), `1` = IO/parse error. Errors point at the exact line and explain the type mismatch, e.g. "the types Bool and String are not compatible".
 
 Validation catches: attributes that don't exist, wrong types, actions applied to principal/resource types the schema doesn't allow, unknown entity types, and bad IDs of **enumerated** entity types.
@@ -38,6 +39,26 @@ Validation catches: attributes that don't exist, wrong types, actions applied to
 It does **not** check entity IDs of ordinary types: `principal in App::UserGroup::"tpyo"` and `principal.role == "admni"` both pass validation and then deny silently forever. That asymmetry is the practical argument for modeling a fixed set of role names as an enum — see `references/modeling.md`.
 
 **Always validate before authorize/run-tests** — most "why is my policy ignored" bugs are validation errors.
+
+### Level validation (`--level`)
+
+A **dereference** is any operation that needs data about an entity rather than just its UID: attribute access (`.attr`, `["attr"]`), `has`, `getTag`/`hasTag` (on the first operand), and `in` (on the left operand, because it needs that entity's ancestors). Comparing UIDs with `==` is not a dereference. The *level* of a policy is its longest chain of dereferences starting from the request's root entities — `principal`, `action`, `resource`, and entities inside `context`.
+
+```bash
+cedar validate --schema photoapp.cedarschema --policies policies.cedar -k cedartemplatelinks.json --level 1
+```
+
+| Level | Example that passes | Example that needs a higher level |
+|---|---|---|
+| 0 | `principal is App::User`, `action == …`, `context.flag` | `principal in App::Group::"a"` (needs ancestors) |
+| 1 | `principal in App::Group::"a"`, `resource.owner == principal`, `resource.dept == principal.dept`, `principal in resource.owner`, `context.requester.dept` | `resource.owner.dept == …`, `resource.owner in App::Group::"a"` |
+| 2 | `resource.owner.dept == principal.dept`, `principal.manager.dept == "x"` | `resource.owner.manager.dept` |
+
+(Each row verified with `cedar validate --level` on 4.13.) Template slots count like any other `in`: `principal in ?principal` is level 1. **Dereferencing an entity literal fails at every level** — `App::User::"bob".dept` is rejected even with `--level 5`, because a literal isn't part of the request and nothing would fetch it. A failure names the policy and the offending expression: `for policy 'Photo-owner', this policy requires level 1, which exceeds the maximum allowed level (0)`.
+
+Why it matters: a policy set validated at level *n* gives the **same decision** when the entity store returns only the *level-n slice* — the root entities, plus whatever their attributes reference, repeated *n* times. At level 1 that slice is just the principal and the resource (with their ancestors), which is one lookup each. The Cedar library doesn't build slices for you; the application (or entity store) does. See `references/modeling.md` for designing toward level 1.
+
+`--level` exists only on `validate`; `run-tests` and `authorize` evaluate with whatever entities you hand them. To prove the slice is enough, give each test only the slice (see `run-tests` below).
 
 ## authorize — evaluate one request
 
@@ -103,6 +124,14 @@ For a template-linked grant, `reason` holds the **link id** (`"JohnDoe-JaneVacat
 `name` is printed on every run, so prefix it with the `EARS.md` requirement ID (`"AR-7: judge views contest photo in session -> allow"`) and a failure tells you which requirement broke. Extra keys in a test object are tolerated but never shown, so the name is the place to put it.
 
 Each test carries its **own** entities, so a test is self-contained — you don't reuse the project's `cedarentities.json`. This lets one suite cover many entity arrangements.
+
+Make each test's `entities` the **level slice** the application will actually fetch, not a copy of the whole world. At level 1 that is the principal and the resource, with every ancestor listed directly in `parents` (transitive ancestors flattened in — a slice that lists only `G1` makes `principal in G2` DENY even when `G1 in G2`). A test that passes on its slice proves the PEP's entity fetch is sufficient, and it shows a reviewer exactly which data decided the case. Entities that are only compared by UID (`resource.owner == principal`) don't need to be present. To trim a suite that copies the world into every test:
+
+```bash
+jq '[.[] | . as $t | .entities |= map(select(.uid as $u | "\($u.type)::\"\($u.id)\"" | . == $t.request.principal or . == $t.request.resource))]' cedartests.json
+```
+
+(Add entities from `context`, if any, and flatten nested-group ancestors yourself — the filter does neither.)
 
 ## Other commands
 

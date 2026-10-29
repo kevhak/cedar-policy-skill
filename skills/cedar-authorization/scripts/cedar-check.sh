@@ -17,6 +17,11 @@
 #   - tests:    cedartests.json      (or tests.json; optional, skipped if absent)
 # Override any of these with env vars: SCHEMA, POLICIES, TESTS.
 #
+# LEVEL (default 1) caps the policies' entity-dereference depth via
+# `cedar validate --level`: a level-1 policy set needs only the principal,
+# resource, and their ancestors from the entity store. Raise it (LEVEL=2) only
+# for a deliberate design choice; LEVEL=none skips the level check.
+#
 # Exit: 0 if validation passes AND (no tests OR all tests pass); 1 otherwise.
 
 set -uo pipefail
@@ -55,17 +60,22 @@ SCHEMA_FMT_ARGS=()
 # template-linked args, only when a links file is present
 LINK_ARGS=()
 [[ -n "$LINKS" && -f "$LINKS" ]] && LINK_ARGS=(-k "$LINKS")
+# level validation, unless explicitly disabled
+LEVEL="${LEVEL:-1}"
+LEVEL_ARGS=()
+[[ "$LEVEL" != none ]] && LEVEL_ARGS=(--level "$LEVEL")
 
 echo "schema:   $SCHEMA"
 echo "policies: $POLICIES"
 echo "tests:    ${TESTS:-<none>}"
 echo "links:    ${LINKS:-<none>}"
+echo "level:    $LEVEL"
 echo
 
 # --- 1. validate ----------------------------------------------------------
 echo "== cedar validate =="
-if ! cedar validate --schema "$SCHEMA" ${SCHEMA_FMT_ARGS[@]+"${SCHEMA_FMT_ARGS[@]}"} --policies "$POLICIES" ${LINK_ARGS[@]+"${LINK_ARGS[@]}"}; then
-  echo; echo "RESULT: FAIL (validation errors — fix the schema/policy type errors above)"
+if ! cedar validate --schema "$SCHEMA" ${SCHEMA_FMT_ARGS[@]+"${SCHEMA_FMT_ARGS[@]}"} --policies "$POLICIES" ${LINK_ARGS[@]+"${LINK_ARGS[@]}"} ${LEVEL_ARGS[@]+"${LEVEL_ARGS[@]}"}; then
+  echo; echo "RESULT: FAIL (validation errors — fix the type errors above; 'requires level N' means a policy dereferences deeper than LEVEL=$LEVEL)"
   exit 1
 fi
 

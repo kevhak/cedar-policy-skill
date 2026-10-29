@@ -10,6 +10,9 @@ mirrors the model in
 Entities: users **JaneDoe**/**JohnDoe** (in group `DoeFamily`), **JorgeSouza**
 (in role `PhotoJudge`); photos in albums `DoePhotos` and `JaneVacation`; a photo
 carries `owner`, optional `subjects`, and `labels` (e.g. `private`, `contest`).
+Each test gives the engine only the requesting user and the photo (the level-1
+slice), so the table columns are exactly the data that decided the case.
+[`REVIEW.md`](REVIEW.md) is the same suite rendered by `cedar-review.sh`.
 
 `UserGroup` is a plain entity type because membership changes at runtime (FR-2);
 `Role` is an enumerated entity type (`enum ["PhotoJudge"]`) because the set of
@@ -50,11 +53,11 @@ Given a photo labeled `private`
 When someone who is not the owner tries to view it
 Then access is denied — even if another policy would have granted it
 
-| result | User    | Photo         | private | owner   | note                         |
-| ------ | ------- | ------------- | ------- | ------- | ---------------------------- |
-| ALLOW  | JaneDoe | nightclub.jpg | yes     | JaneDoe | owner is exempt              |
-| DENY   | JohnDoe | nightclub.jpg | yes     | JaneDoe | album grant overridden       |
-| DENY   | Jorge…  | nightclub.jpg | yes     | JaneDoe | not owner/subject            |
+| result | User       | Photo         | private | owner   | note                   |
+| ------ | ---------- | ------------- | ------- | ------- | ---------------------- |
+| ALLOW  | JaneDoe    | nightclub.jpg | yes     | JaneDoe | owner is exempt        |
+| DENY   | JohnDoe    | nightclub.jpg | yes     | JaneDoe | album grant overridden |
+| DENY   | JorgeSouza | nightclub.jpg | yes     | JaneDoe | not owner/subject      |
 
 ## Story (AR-5): an album can be shared with a specific user (template link)
 

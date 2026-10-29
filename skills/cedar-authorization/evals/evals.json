@@ -9,6 +9,8 @@
       "files": [],
       "assertions": [
         "cedar validate exits 0 on the produced schema+policies",
+        "cedar validate --level 1 exits 0 on the produced schema+policies (or a comment justifies a higher level)",
+        "Each test's entities hold only the request's slice (principal, resource, context entities), not a copy of the whole entity world",
         "cedar run-tests exits 0 with at least 6 test cases",
         "An EARS.md exists containing SHALL statements",
         "EARS.md uses stable requirement ids (FR-n and/or AR-n)",
@@ -65,6 +67,7 @@
       "files": [],
       "assertions": [
         "cedar validate exits 0 on the produced schema+policies",
+        "cedar validate --level 1 exits 0 on the produced schema+policies (or a comment justifies a higher level)",
         "cedar run-tests exits 0 with at least 12 test cases",
         "The five roles are modeled as an enumerated entity type used as a parent of one User entity type",
         "There is a single User/principal type, not separate Teacher/Student/Guardian entity types",

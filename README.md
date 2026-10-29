@@ -10,7 +10,9 @@ The skill turns plain-English access rules ("owners can edit their own docs", "o
 - **Schema-first modeling** in human-readable Cedar syntax, wrapped in a namespace (`App::User::"alice"`).
 - **Membership decision logic**: whether a role belongs in the entity hierarchy as a group, as an enumerated entity type (which makes a misspelled role a `validate` error instead of a silent DENY), or as an attribute that constrains a group.
 - **JWT claim mapping**: asks about the identity source and claim names, and maps OIDC / Amazon Cognito ID- and access-token claims onto the schema.
-- **Validate + test on every edit** via a bundled gate script (`cedar validate` + `cedar run-tests` → one PASS/FAIL).
+- **Validate + test on every edit** via a bundled gate script (`cedar validate --level 1` + `cedar run-tests` → one PASS/FAIL).
+- **Level-aware design**: keeps policies at [validation level 1](https://docs.cedarpolicy.com/policies/level-validation.html), so each request needs only the principal and resource from the entity store, and writes tests that carry just that slice.
+- **Systematic review**: `cedar-review.sh` renders the test suite as a decision matrix with traceability checks against `EARS.md`, `STORIES.md`, and the policies.
 - **Executable + readable specs**: a `cedartests.json` suite plus a `STORIES.md` (Given/When/Then tables mirroring the tests), traced back to the requirements.
 - **Debugging guidance** for the classic "unexpected DENY" (reads determining policies with `cedar authorize -v`, isolates conditions with `cedar evaluate`).
 
@@ -81,10 +83,11 @@ skills/cedar-authorization/
 │   ├── modeling.md       # PARC, membership decisions, enums, templates, debugging
 │   └── identity-sources.md  # OIDC / Cognito JWT claims onto a schema
 ├── scripts/
-│   └── cedar-check.sh    # validate + run-tests gate → single PASS/FAIL
+│   ├── cedar-check.sh    # validate (--level 1) + run-tests gate → single PASS/FAIL
+│   └── cedar-review.sh   # decision matrix + traceability report (needs jq)
 └── assets/example-project/   # a complete, runnable PhotoApp model to copy:
     # EARS.md, photoapp.cedarschema, policies.cedar, cedarentities.json,
-    # cedartemplatelinks.json, cedartests.json (17 cases), STORIES.md
+    # cedartemplatelinks.json, cedartests.json (17 cases), STORIES.md, REVIEW.md
 ```
 
 The bundled example is a PhotoApp Cedar model (requirements, schema, policies, entities)

@@ -10,14 +10,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JaneDoe"
         },
@@ -28,65 +20,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -112,105 +45,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -230,27 +64,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JohnDoe"
         },
@@ -260,27 +73,6 @@
             "id": "DoeFamily"
           }
         ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
         "attrs": {}
       },
       {
@@ -307,130 +99,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -450,40 +118,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JorgeSouza"
         },
@@ -493,14 +127,6 @@
             "id": "PhotoJudge"
           }
         ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
         "attrs": {}
       },
       {
@@ -527,130 +153,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "deny",
@@ -668,14 +170,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JaneDoe"
         },
@@ -685,40 +179,6 @@
             "id": "DoeFamily"
           }
         ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
         "attrs": {}
       },
       {
@@ -745,130 +205,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -889,14 +225,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JaneDoe"
         },
@@ -906,40 +234,6 @@
             "id": "DoeFamily"
           }
         ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
         "attrs": {}
       },
       {
@@ -966,130 +260,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -1109,14 +279,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JaneDoe"
         },
@@ -1126,40 +288,6 @@
             "id": "DoeFamily"
           }
         ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
         "attrs": {}
       },
       {
@@ -1186,130 +314,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -1329,27 +333,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JohnDoe"
         },
@@ -1359,27 +342,6 @@
             "id": "DoeFamily"
           }
         ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
         "attrs": {}
       },
       {
@@ -1406,130 +368,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "deny",
@@ -1547,27 +385,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JohnDoe"
         },
@@ -1577,27 +394,6 @@
             "id": "DoeFamily"
           }
         ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
         "attrs": {}
       },
       {
@@ -1624,130 +420,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "deny",
@@ -1765,14 +437,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JaneDoe"
         },
@@ -1783,117 +447,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -1921,51 +474,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -1985,27 +493,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JohnDoe"
         },
@@ -2016,104 +503,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -2141,51 +530,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "deny",
@@ -2205,14 +549,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JaneDoe"
         },
@@ -2223,90 +559,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -2334,78 +586,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -2425,27 +605,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JohnDoe"
         },
@@ -2456,77 +615,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JorgeSouza"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Role",
-            "id": "PhotoJudge"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -2554,78 +642,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -2647,40 +663,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JorgeSouza"
         },
@@ -2691,64 +673,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -2776,78 +700,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -2869,40 +721,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JorgeSouza"
         },
@@ -2913,64 +731,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -2998,78 +758,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "deny",
@@ -3087,40 +775,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JorgeSouza"
         },
@@ -3131,118 +785,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -3272,22 +814,6 @@
             }
           ]
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "allow",
@@ -3307,40 +833,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JorgeSouza"
         },
@@ -3351,91 +843,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "sunset.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "contest"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -3463,51 +870,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "deny",
@@ -3527,40 +889,6 @@
     "entities": [
       {
         "uid": {
-          "type": "PhotoApp::Application",
-          "id": "PhotoApp"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JaneDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::User",
-          "id": "JohnDoe"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::UserGroup",
-            "id": "DoeFamily"
-          }
-        ],
-        "attrs": {}
-      },
-      {
-        "uid": {
           "type": "PhotoApp::User",
           "id": "JorgeSouza"
         },
@@ -3571,64 +899,6 @@
           }
         ],
         "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::UserGroup",
-          "id": "DoeFamily"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JaneDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "JohnDoe.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "DoePhotos"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          }
-        }
       },
       {
         "uid": {
@@ -3656,78 +926,6 @@
             }
           }
         }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "nightclub.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          },
-          {
-            "type": "PhotoApp::Album",
-            "id": "JaneVacation"
-          }
-        ],
-        "attrs": {
-          "labels": [
-            "private"
-          ],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JaneDoe"
-            }
-          }
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Photo",
-          "id": "Judges.jpg"
-        },
-        "parents": [
-          {
-            "type": "PhotoApp::Application",
-            "id": "PhotoApp"
-          }
-        ],
-        "attrs": {
-          "labels": [],
-          "owner": {
-            "__entity": {
-              "type": "PhotoApp::User",
-              "id": "JohnDoe"
-            }
-          },
-          "subjects": [
-            {
-              "__entity": {
-                "type": "PhotoApp::User",
-                "id": "JorgeSouza"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "DoePhotos"
-        },
-        "parents": [],
-        "attrs": {}
-      },
-      {
-        "uid": {
-          "type": "PhotoApp::Album",
-          "id": "JaneVacation"
-        },
-        "parents": [],
-        "attrs": {}
       }
     ],
     "decision": "deny",

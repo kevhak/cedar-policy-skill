@@ -294,6 +294,34 @@ Verified against `cedar` 4.12.0, because these are the constraints a generated p
 
 In `cedartests.json`, the `reason` array holds the **`link_id`**, not the template ID. Expecting `["viewPhoto-template"]` fails with `missing reason(s)`; expect `["JohnDoe-JaneVacation"]`. And remember a template alone authorizes nothing: the same request is ALLOW with `-k` and DENY without it, which makes a forgotten `-k` the most common false-negative in a templated model.
 
+## Designing for validation level 1
+
+Every authorization request needs entity data, and *someone* has to fetch it — your policy enforcement point, an entity-store query, or (with AWS Verified Permissions, which stores no entities) the caller assembling the `entities` list for each `IsAuthorized` call. The **validation level** bounds that work. A policy set that passes `cedar validate --level 1` gets the same decision from a *level-1 slice* as from the whole database, and a level-1 slice is just:
+
+- the **principal** and the **resource** records (attributes plus all ancestors),
+- any entities passed in **context** (they are request roots too),
+- and nothing reached *through* their attributes.
+
+That's one lookup per root, with no follow-up queries, which is why level 1 is the default target here (`scripts/cedar-check.sh` enforces `LEVEL=1`). Level 0 needs no entity data at all, but it forbids `in`, so it can't express groups; level 2 means every request may need a second round of lookups to follow references. The rules for what counts as a dereference are in `references/cli.md`.
+
+The example project validates at level 1, fails at level 0, and its tests carry **only** the principal and resource — the slice — and still pass.
+
+### Getting a level-2 rule down to level 1
+
+When `validate --level 1` reports `this policy requires level 2`, the policy reads *through* a reference (`resource.owner.dept`, `resource.owner in App::Team::"x"`). Ways to remove the second hop, roughly in order of preference:
+
+1. **Compare the reference instead of reading through it.** `resource.owner == principal` and `principal in resource.owner` are level 1; only `.attr` or `in` on the *referenced* entity costs a level. Often the rule meant identity all along.
+2. **Move the relationship into the hierarchy.** "Docs owned by a member of team X" at level 2 (`resource.owner in Team::"x"`) is often better as "docs belonging to team X": make `Team` a parent of the `Doc` and write `resource in App::Team::"x"` — level 1, and it can move into the policy scope.
+3. **Denormalize onto the root.** Copy the fact the policy needs onto the principal or resource (`resource.ownerDept` alongside `resource.owner`) and have the application write it whenever the source changes. The cost is a consistency obligation: a stale copy is a wrong decision, so say in a schema comment who keeps it current.
+4. **Pass it as a context entity.** If the request already names the related entity (an assignment, a delegation, a session), put it in context; `context.assignment.holder == principal` is level 1 because context entities are roots. The slice must then include that entity, and the policy must check that it belongs to this principal (see "Roles that are limited in scope or time" above).
+5. **Accept level 2 deliberately.** If none of these fit, keep the policy, run the gate with `LEVEL=2`, and add a schema or policy comment saying which policy needs it and why, so the extra fetch is a recorded decision rather than an accident.
+
+Two things never work: **dereferencing an entity literal** (`App::User::"bob".dept` is rejected at every level; scope constraints like `principal in App::Group::"a"` are fine because the dereference is on `principal`) and putting a raw value in context *because* it's level 0 when the caller can forge it — anything in context is only as trustworthy as whoever builds the request.
+
+### Slices and nested groups
+
+`in` costs one level no matter how deep the hierarchy, *because the slice is expected to carry the full ancestor set*. With `alice → g1 → g2`, a slice holding only alice with `parents: [g1]` makes `principal in App::UserGroup::"g2"` DENY silently; list `[g1, g2]` directly on alice (or include g1's record). This is the "intermediate group" footgun above, and it's the main thing to get right when the PEP builds slices: fetch the transitive ancestors, not just the direct parents.
+
 ## Schema-first workflow
 
 Author the schema **before or alongside** the policies, because `validate` uses it to catch the errors that otherwise show up as baffling silent DENYs:
@@ -318,7 +346,8 @@ A DENY with no determining policy means *nothing permitted it* — usually the i
 - Write the requirement in `EARS.md` before the policy, and give it a stable ID (`AR-4`). Carry that ID into the policy's `@id`, the test name, and the story heading, so a failing test names the requirement it broke. See `requirements.md`.
 - Add a `run-tests` case for each rule **and its boundary** (the allow case and the deny case just past the threshold). Tests are the executable record of intent.
 - Mirror those cases in `STORIES.md` as Given/When/Then scenarios with an Examples table (first column = `result`). It's the version a non-Cedar stakeholder can read and sign off on, and keeping the two in lockstep surfaces missing cases in either direction.
-- Represent every group/role/album/parent as an actual entity in `cedarentities.json`, or `in` checks silently fail — including **intermediate** groups in a nested chain. (Enumerated entity types are the exception: they need no record.)
+- Represent every group/role/album/parent as an actual entity in `cedarentities.json`, or `in` checks silently fail — including **intermediate** groups in a nested chain. (Enumerated entity types are the exception: they need no record.) Test entities are different: give each test only its level-1 slice, with ancestors flattened (see "Designing for validation level 1").
+- Keep the policy set at validation level 1 unless a recorded reason says otherwise; check with `cedar validate --level 1` (the gate does this).
 - Wrap the model in a namespace (`namespace PhotoApp { … }`) so types are qualified (`PhotoApp::User`); it matches production usage and avoids type-name collisions.
 - Populate `cedarentities.json` with a small but realistic sample world (named users, groups, resources with real attributes), not throwaway placeholders — it makes probes and stories concrete.
 
