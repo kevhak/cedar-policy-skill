@@ -14,15 +14,18 @@ description: >-
   `cedar validate --level` so the entity store does less fetching; reviewing a
   generated model against its requirements; or debugging an unexpected ALLOW or
   DENY. Also trigger on Cedar policies, RBAC/ABAC modeling with Cedar, AWS
-  Verified Permissions policies or identity sources, `.cedar`/`.cedarschema`
-  files, or the `cedar` CLI — even if the user doesn't name the tool. Prefer
-  this over writing Cedar from memory: it verifies every change against the
-  real CLI.
+  Verified Permissions policy stores, identity sources, or
+  IsAuthorized/IsAuthorizedWithToken; testing Cedar policies with Cognito
+  users and JWTs; the AWS Emulator; `.cedar`/`.cedarschema` files; or the
+  `cedar` CLI — even if the user doesn't name the tool. Prefer this over
+  writing Cedar from memory: it verifies every change against the real CLI,
+  and against AVP and Cognito on the local AWS Emulator when the model
+  targets AWS.
 license: Apache-2.0
-compatibility: Requires the `cedar` CLI 4.x (cargo install cedar-policy-cli); enumerated entity types need 4.4+
+compatibility: Requires the `cedar` CLI 4.x (cargo install cedar-policy-cli); enumerated entity types need 4.4+. The optional AVP/Cognito parity check needs finch or docker, the AWS CLI v2, and jq.
 metadata:
   author: kevhak
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # Cedar Authorization
@@ -82,7 +85,11 @@ Don't proceed without it — the whole point is to verify against the real engin
 6. **Update `STORIES.md`** so the human-readable spec matches the tests (see
    Access stories below), then run `scripts/cedar-review.sh <project-dir>` and
    fix any traceability `ERROR` it reports.
-7. **Hand off**: show the user the passing gate, what changed, and the exact
+7. **If the model targets AWS Verified Permissions**, replay the suite on AVP
+   (and, with Cognito principals, through real tokens) on the local AWS
+   Emulator. See Checking against AVP below. Do it at milestones, not on every
+   keystroke.
+8. **Hand off**: show the user the passing gate, what changed, and the exact
    commands to re-run it themselves (see Reviewing the model below).
 
 Never report a change as done without a green gate. If the user asks for a
@@ -112,6 +119,9 @@ over a grant, context (`judgingSession`), and a **template** with links. It
 validates at level 1, and each test carries only its level-1 slice.
 `cedartemplatelinks.json` only appears when the model uses templates (see
 `references/modeling.md`); the gate script passes it automatically when present.
+`assets/example-cognito-project/` (DocShare) is the same shape for principals
+that come from a Cognito user pool. It has pool-prefixed IDs, `cognito:groups`
+as parents, and a `custom:` claim, and it passes `avp-check.sh --token`.
 Don't use `cedar new`: it emits a *JSON* schema and placeholder names, which
 fights the human-readable workflow.
 
@@ -257,6 +267,40 @@ claim shouldn't fail every request.
 
 Full mapping tables, both token shapes, and what the AWS docs leave unsettled:
 `references/identity-sources.md`.
+
+## Checking against AVP (AWS Emulator)
+
+When the user deploys to AWS Verified Permissions, or mentions Cognito,
+identity sources, or `IsAuthorizedWithToken`, the local gate isn't the whole
+story. AVP has to accept the schema and policies, and the claim mapping has to
+produce the principals the tests assume. Check both locally with the
+[AWS Emulator](https://github.com/aws/aws-emulator), which serves the AVP and
+Cognito APIs on 127.0.0.1 with no AWS account:
+
+```
+scripts/aws-emulator.sh start                  # finch or docker (CONTAINER_CMD); builds the image once
+scripts/avp-check.sh <project-dir>             # replay cedartests.json via IsAuthorized
+scripts/avp-check.sh --token <project-dir>     # Cognito users + ID tokens via IsAuthorizedWithToken
+```
+
+`avp-check.sh` creates a STRICT policy store, uploads the schema, policies,
+templates, and links, and replays every test. It compares the decision and the
+determining policies (as `@id`s) and prints one `RESULT: PASS`/`FAIL`, like the
+gate. `--token` builds a user pool from the tests' principals: one user per
+principal, its parents as Cognito groups, and its attributes as claims. It
+attaches the pool as an identity source and authorizes with each user's real
+ID token, so the principal comes from the token. That needs Cognito-style IDs
+(`"us-east-1_EXAMPLE|alice"`) and one consistent profile per user. When the
+user wants both AVP and Cognito, design the sample world that way from the
+start.
+
+A **SKIP** means the case couldn't be expressed as a token (an attribute
+Cognito can't carry) or the minted token lacked an expected claim. The emulator
+currently omits `custom:*` and `email_verified` from ID tokens. Report SKIPs.
+Don't present them as verified. The script only talks to a local endpoint
+unless the user sets `AVP_ALLOW_NON_LOCAL=1`. Never set that yourself. Mapping
+table, constraints, and the emulator's observed gaps:
+`references/aws-emulator.md`.
 
 ## Validation levels — keep entity fetching to one hop
 
@@ -438,6 +482,13 @@ cedar run-tests --schema <name>.cedarschema --policies policies.cedar -k cedarte
 <skill-dir>/scripts/cedar-review.sh <project-dir>   # review matrix + traceability
 ```
 
+If the model targets AVP, add the parity check (and `--token` for Cognito):
+
+```
+<skill-dir>/scripts/aws-emulator.sh start
+<skill-dir>/scripts/avp-check.sh [--token] <project-dir>
+```
+
 ## When things surprise you
 
 An unexpected DENY with no determining policy usually means the intended
@@ -459,9 +510,16 @@ and the deeper modeling guidance (templates, forbid-wins, schema-first).
 - `references/modeling.md` — PARC, membership decisions, enums, templates,
   designing for level 1, debugging.
 - `references/identity-sources.md` — OIDC / Cognito JWT claims onto a schema.
+- `references/aws-emulator.md` — replaying tests on AVP / Cognito locally;
+  what `--token` builds, SKIP rules, observed emulator gaps.
 - `assets/example-project/` — a complete runnable project (namespaced, with
   `EARS.md`, `cedarentities.json`, `cedartests.json`, and `STORIES.md`) to copy.
 - `scripts/cedar-check.sh` — the validate+test gate (`LEVEL=1` by default); run
   after every change.
 - `scripts/cedar-review.sh` — decision matrix and traceability report derived
   from `cedartests.json`; needs `jq`.
+- `scripts/aws-emulator.sh` — start/stop the AWS Emulator container (finch or
+  docker) on 127.0.0.1; `env` prints the AWS CLI exports.
+- `scripts/avp-check.sh` — replay `cedartests.json` on AVP (`IsAuthorized`), or
+  via Cognito ID tokens (`--token`, `IsAuthorizedWithToken`); local-only by default.
+- `assets/example-cognito-project/` — a Cognito-backed model that passes both.

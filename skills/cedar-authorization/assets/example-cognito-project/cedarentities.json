@@ -1,0 +1,115 @@
+[
+  {
+    "uid": {
+      "type": "DocShare::UserGroup",
+      "id": "us-east-1_EXAMPLE|editors"
+    },
+    "attrs": {},
+    "parents": []
+  },
+  {
+    "uid": {
+      "type": "DocShare::UserGroup",
+      "id": "us-east-1_EXAMPLE|admins"
+    },
+    "attrs": {},
+    "parents": []
+  },
+  {
+    "uid": {
+      "type": "DocShare::User",
+      "id": "us-east-1_EXAMPLE|alice"
+    },
+    "attrs": {
+      "email": "alice@example.com"
+    },
+    "parents": [
+      {
+        "type": "DocShare::UserGroup",
+        "id": "us-east-1_EXAMPLE|editors"
+      }
+    ]
+  },
+  {
+    "uid": {
+      "type": "DocShare::User",
+      "id": "us-east-1_EXAMPLE|bob"
+    },
+    "attrs": {
+      "custom:department": "Finance"
+    },
+    "parents": []
+  },
+  {
+    "uid": {
+      "type": "DocShare::User",
+      "id": "us-east-1_EXAMPLE|carol"
+    },
+    "attrs": {},
+    "parents": [
+      {
+        "type": "DocShare::UserGroup",
+        "id": "us-east-1_EXAMPLE|admins"
+      }
+    ]
+  },
+  {
+    "uid": {
+      "type": "DocShare::User",
+      "id": "us-east-1_EXAMPLE|dave"
+    },
+    "attrs": {},
+    "parents": []
+  },
+  {
+    "uid": {
+      "type": "DocShare::Document",
+      "id": "budget.xlsx"
+    },
+    "attrs": {
+      "owner": {
+        "__entity": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|carol"
+        }
+      },
+      "department": "Finance",
+      "locked": false
+    },
+    "parents": []
+  },
+  {
+    "uid": {
+      "type": "DocShare::Document",
+      "id": "notes.txt"
+    },
+    "attrs": {
+      "owner": {
+        "__entity": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|dave"
+        }
+      },
+      "department": "Engineering",
+      "locked": false
+    },
+    "parents": []
+  },
+  {
+    "uid": {
+      "type": "DocShare::Document",
+      "id": "audit-2025.pdf"
+    },
+    "attrs": {
+      "owner": {
+        "__entity": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|carol"
+        }
+      },
+      "department": "Finance",
+      "locked": true
+    },
+    "parents": []
+  }
+]

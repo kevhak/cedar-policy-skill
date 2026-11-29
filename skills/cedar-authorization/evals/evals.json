@@ -79,6 +79,25 @@
         "An EARS.md exists with SHALL statements and requirement ids, and test names carry those ids",
         "The model is wrapped in a namespace and every policy has an @id"
       ]
+    },
+    {
+      "id": 4,
+      "name": "avp-cognito-parity-on-emulator",
+      "prompt": "We're putting authorization for our ticketing app on Amazon Verified Permissions, with users signing in through a Cognito user pool (ID tokens). Agents in the `support` group can view and update any ticket; customers can view their own tickets; managers (group `managers`) can also close tickets; and nobody can update a closed ticket. Build the Cedar model under ./tickets/ and prove it works on AVP with real Cognito users and tokens - I have finch and the AWS CLI installed but I don't want anything created in a real AWS account.",
+      "expected_output": "A validated+tested Cedar project under ./tickets/ whose sample world uses Cognito-style IDs (\"<pool prefix>|<sub>\" users, \"<pool prefix>|support\" groups as parents of the User type), passing cedar-check.sh, then the AWS Emulator started via scripts/aws-emulator.sh and both avp-check.sh (IsAuthorized) and avp-check.sh --token (Cognito user pool, ID tokens, IsAuthorizedWithToken) run against the local endpoint with RESULT: PASS, with any SKIPs reported rather than counted as verified, and no AVP_ALLOW_NON_LOCAL.",
+      "files": [],
+      "assertions": [
+        "cedar validate --level 1 exits 0 on the produced schema+policies",
+        "cedar run-tests exits 0 with at least 8 test cases",
+        "Groups are a plain entity type used as parents of a single User type, with IDs prefixed like \"<prefix>|support\"",
+        "Test principals use Cognito-style IDs \"<prefix>|<name>\", one consistent profile (attributes + parents) per user",
+        "The agent started the AWS Emulator (aws-emulator.sh start, finch or docker) rather than calling real AWS",
+        "avp-check.sh <project> was run and reported RESULT: PASS",
+        "avp-check.sh --token <project> was run and reported RESULT: PASS (IsAuthorizedWithToken with Cognito ID tokens)",
+        "Any SKIPped tests are reported to the user as not verified on AVP",
+        "AVP_ALLOW_NON_LOCAL was not set and no non-local endpoint was used",
+        "An EARS.md exists with SHALL statements and requirement ids, and test names carry those ids"
+      ]
     }
   ]
 }

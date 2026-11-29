@@ -193,6 +193,13 @@ Don't assert these; check against the actual token or policy store:
 - Whether enumerated entity types (`modeling.md`) are available in a given AVP
   policy store, which tracks a specific Cedar language version.
 
+You can check several of these locally. `scripts/avp-check.sh --token` (see
+`aws-emulator.md`) creates a Cognito pool on the AWS Emulator and authorizes
+with real ID tokens. There, principals are `"<poolId>|<sub>"`, groups are
+`"<poolId>|<group>"`, and `aud` and `cognito:username` arrive as claims. That's
+emulator behavior, which is useful evidence, but it's not a statement about
+the managed service.
+
 Two AVP constraints worth knowing because they bound the design:
 
 - With `IsAuthorizedWithToken`, you **cannot** supply principal or group entity

@@ -14,6 +14,7 @@ The skill turns plain-English access rules ("owners can edit their own docs", "o
 - **Level-aware design**: keeps policies at [validation level 1](https://docs.cedarpolicy.com/policies/level-validation.html), so each request needs only the principal and resource from the entity store, and writes tests that carry just that slice.
 - **Systematic review**: `cedar-review.sh` renders the test suite as a decision matrix with traceability checks against `EARS.md`, `STORIES.md`, and the policies.
 - **Executable + readable specs**: a `cedartests.json` suite plus a `STORIES.md` (Given/When/Then tables mirroring the tests), traced back to the requirements.
+- **AVP + Cognito parity on the [AWS Emulator](https://github.com/aws/aws-emulator)**: `avp-check.sh` replays the test suite through Amazon Verified Permissions `IsAuthorized` on a local emulator (STRICT schema validation, same decision and determining policies). `--token` goes further: it creates Cognito users and groups from the tests, mints real ID tokens, and authorizes them with `IsAuthorizedWithToken`. No AWS account is used.
 - **Debugging guidance** for the classic "unexpected DENY" (reads determining policies with `cedar authorize -v`, isolates conditions with `cedar evaluate`).
 
 The three specs are joined by requirement IDs, so a failing test names the requirement it broke:
@@ -42,6 +43,8 @@ cedar --version                  # expect 4.x
 ```
 
 No official Homebrew formula exists yet.
+
+Optional, for the AVP / Cognito parity check: [`finch`](https://runfinch.com/) or `docker`, the AWS CLI v2, and `jq`. `scripts/aws-emulator.sh start` builds the AWS Emulator image from the bundled Dockerfile and runs it on `127.0.0.1:9297`. Set `CONTAINER_CMD=docker` to prefer Docker when both are installed.
 
 ## Install
 
@@ -81,13 +84,19 @@ skills/cedar-authorization/
 │   ├── cli.md            # every cedar subcommand, flags, exit codes
 │   ├── syntax.md         # schema / policy / entities / request syntax
 │   ├── modeling.md       # PARC, membership decisions, enums, templates, debugging
-│   └── identity-sources.md  # OIDC / Cognito JWT claims onto a schema
+│   ├── identity-sources.md  # OIDC / Cognito JWT claims onto a schema
+│   └── aws-emulator.md   # replay tests on AVP / Cognito locally; emulator gaps
 ├── scripts/
 │   ├── cedar-check.sh    # validate (--level 1) + run-tests gate → single PASS/FAIL
-│   └── cedar-review.sh   # decision matrix + traceability report (needs jq)
-└── assets/example-project/   # a complete, runnable PhotoApp model to copy:
-    # EARS.md, photoapp.cedarschema, policies.cedar, cedarentities.json,
-    # cedartemplatelinks.json, cedartests.json (17 cases), STORIES.md, REVIEW.md
+│   ├── cedar-review.sh   # decision matrix + traceability report (needs jq)
+│   ├── aws-emulator.sh   # start/stop the AWS Emulator (finch or docker), print AWS CLI env
+│   └── avp-check.sh      # replay cedartests.json on AVP; --token via Cognito + IsAuthorizedWithToken
+└── assets/
+    ├── example-project/          # a complete, runnable PhotoApp model to copy:
+    │   # EARS.md, photoapp.cedarschema, policies.cedar, cedarentities.json,
+    │   # cedartemplatelinks.json, cedartests.json (17 cases), STORIES.md, REVIEW.md
+    ├── example-cognito-project/  # DocShare: Cognito-prefixed IDs, groups claim, custom: claim
+    └── aws-emulator/Dockerfile   # AWS Emulator image (Amazon Linux 2023 + emulator RPM)
 ```
 
 The bundled example is a PhotoApp Cedar model (requirements, schema, policies, entities)

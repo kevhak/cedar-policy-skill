@@ -13,7 +13,9 @@ cedar-policy-skill/
         ├── references/{requirements,cli,syntax,modeling,identity-sources}.md
         ├── scripts/cedar-check.sh    # validate (--level 1) + run-tests gate → one PASS/FAIL
         ├── scripts/cedar-review.sh   # decision matrix + traceability report
-        └── assets/example-project/   # a runnable, passing reference project
+        ├── scripts/aws-emulator.sh   # AWS Emulator container (finch/docker) on 127.0.0.1
+        ├── scripts/avp-check.sh      # replay tests on AVP (IsAuthorized / --token Cognito)
+        └── assets/{example-project,example-cognito-project,aws-emulator}/
 ```
 
 The skill follows the [Agent Skills spec](https://agentskills.io/specification): `name` must equal the directory name (`cedar-authorization`), `description` carries all the "when to use" triggering text, and bundled `scripts/`/`references/`/`assets/` are loaded on demand (progressive disclosure).
@@ -41,6 +43,20 @@ skills/cedar-authorization/scripts/cedar-review.sh skills/cedar-authorization/as
   > skills/cedar-authorization/assets/example-project/REVIEW.md
 # expect: exit 0, "no traceability errors"; commit the regenerated REVIEW.md
 ```
+
+Do the same for `assets/example-cognito-project`. If you touched `avp-check.sh`, `aws-emulator.sh`, or either example, also replay both examples on the AWS Emulator (needs finch or docker, the AWS CLI v2, and jq):
+
+```bash
+S=skills/cedar-authorization
+$S/scripts/aws-emulator.sh start
+$S/scripts/avp-check.sh $S/assets/example-project                   # expect: 17 passed, RESULT: PASS
+$S/scripts/avp-check.sh $S/assets/example-cognito-project           # expect: 15 passed, RESULT: PASS
+$S/scripts/avp-check.sh --token $S/assets/example-cognito-project   # expect: 12 passed, 3 skipped (custom:department
+                                                                    #   is missing from emulator ID tokens), RESULT: PASS
+$S/scripts/aws-emulator.sh stop
+```
+
+If the emulator starts emitting `custom:*` claims, the `--token` run will pass all 15. Update the skip notes in `references/aws-emulator.md` and the example's `STORIES.md` when that happens.
 
 Optionally validate the skill's structure/frontmatter against the spec:
 

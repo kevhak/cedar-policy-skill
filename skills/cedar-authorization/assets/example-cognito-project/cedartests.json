@@ -1,0 +1,663 @@
+[
+  {
+    "name": "AR-1: dave views notes.txt -> allow (owner)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|dave\"",
+      "action": "DocShare::Action::\"viewDocument\"",
+      "resource": "DocShare::Document::\"notes.txt\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|dave"
+        },
+        "attrs": {},
+        "parents": []
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "notes.txt"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|dave"
+            }
+          },
+          "department": "Engineering",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "allow",
+    "reason": [
+      "Document-owner"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-1: dave edits notes.txt -> allow (owner)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|dave\"",
+      "action": "DocShare::Action::\"editDocument\"",
+      "resource": "DocShare::Document::\"notes.txt\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|dave"
+        },
+        "attrs": {},
+        "parents": []
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "notes.txt"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|dave"
+            }
+          },
+          "department": "Engineering",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "allow",
+    "reason": [
+      "Document-owner"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "FR-4: dave deletes notes.txt -> deny (owners cannot delete)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|dave\"",
+      "action": "DocShare::Action::\"deleteDocument\"",
+      "resource": "DocShare::Document::\"notes.txt\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|dave"
+        },
+        "attrs": {},
+        "parents": []
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "notes.txt"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|dave"
+            }
+          },
+          "department": "Engineering",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "deny",
+    "reason": [],
+    "num_errors": 0
+  },
+  {
+    "name": "FR-4: dave views budget.xlsx -> deny (no grant applies)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|dave\"",
+      "action": "DocShare::Action::\"viewDocument\"",
+      "resource": "DocShare::Document::\"budget.xlsx\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|dave"
+        },
+        "attrs": {},
+        "parents": []
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "budget.xlsx"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "deny",
+    "reason": [],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-2: alice views budget.xlsx -> allow (editors group)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|alice\"",
+      "action": "DocShare::Action::\"viewDocument\"",
+      "resource": "DocShare::Document::\"budget.xlsx\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|alice"
+        },
+        "attrs": {
+          "email": "alice@example.com"
+        },
+        "parents": [
+          {
+            "type": "DocShare::UserGroup",
+            "id": "us-east-1_EXAMPLE|editors"
+          }
+        ]
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "budget.xlsx"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "allow",
+    "reason": [
+      "Editors-edit"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-2: alice edits budget.xlsx -> allow (editors group)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|alice\"",
+      "action": "DocShare::Action::\"editDocument\"",
+      "resource": "DocShare::Document::\"budget.xlsx\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|alice"
+        },
+        "attrs": {
+          "email": "alice@example.com"
+        },
+        "parents": [
+          {
+            "type": "DocShare::UserGroup",
+            "id": "us-east-1_EXAMPLE|editors"
+          }
+        ]
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "budget.xlsx"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "allow",
+    "reason": [
+      "Editors-edit"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "FR-4: alice deletes budget.xlsx -> deny (editors cannot delete)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|alice\"",
+      "action": "DocShare::Action::\"deleteDocument\"",
+      "resource": "DocShare::Document::\"budget.xlsx\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|alice"
+        },
+        "attrs": {
+          "email": "alice@example.com"
+        },
+        "parents": [
+          {
+            "type": "DocShare::UserGroup",
+            "id": "us-east-1_EXAMPLE|editors"
+          }
+        ]
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "budget.xlsx"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "deny",
+    "reason": [],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-3: carol deletes budget.xlsx -> allow (admins group)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|carol\"",
+      "action": "DocShare::Action::\"deleteDocument\"",
+      "resource": "DocShare::Document::\"budget.xlsx\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|carol"
+        },
+        "attrs": {},
+        "parents": [
+          {
+            "type": "DocShare::UserGroup",
+            "id": "us-east-1_EXAMPLE|admins"
+          }
+        ]
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "budget.xlsx"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "allow",
+    "reason": [
+      "Admins-all"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-3: carol views notes.txt -> allow (admins group)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|carol\"",
+      "action": "DocShare::Action::\"viewDocument\"",
+      "resource": "DocShare::Document::\"notes.txt\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|carol"
+        },
+        "attrs": {},
+        "parents": [
+          {
+            "type": "DocShare::UserGroup",
+            "id": "us-east-1_EXAMPLE|admins"
+          }
+        ]
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "notes.txt"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|dave"
+            }
+          },
+          "department": "Engineering",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "allow",
+    "reason": [
+      "Admins-all"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-4: bob views budget.xlsx -> allow (same department)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|bob\"",
+      "action": "DocShare::Action::\"viewDocument\"",
+      "resource": "DocShare::Document::\"budget.xlsx\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|bob"
+        },
+        "attrs": {
+          "custom:department": "Finance"
+        },
+        "parents": []
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "budget.xlsx"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "allow",
+    "reason": [
+      "Same-department-view"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-4: bob views notes.txt -> deny (other department)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|bob\"",
+      "action": "DocShare::Action::\"viewDocument\"",
+      "resource": "DocShare::Document::\"notes.txt\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|bob"
+        },
+        "attrs": {
+          "custom:department": "Finance"
+        },
+        "parents": []
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "notes.txt"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|dave"
+            }
+          },
+          "department": "Engineering",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "deny",
+    "reason": [],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-4: bob edits budget.xlsx -> deny (department grants view only)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|bob\"",
+      "action": "DocShare::Action::\"editDocument\"",
+      "resource": "DocShare::Document::\"budget.xlsx\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|bob"
+        },
+        "attrs": {
+          "custom:department": "Finance"
+        },
+        "parents": []
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "budget.xlsx"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": false
+        },
+        "parents": []
+      }
+    ],
+    "decision": "deny",
+    "reason": [],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-5: carol deletes audit-2025.pdf -> deny (locked, even for the owner and an admin)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|carol\"",
+      "action": "DocShare::Action::\"deleteDocument\"",
+      "resource": "DocShare::Document::\"audit-2025.pdf\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|carol"
+        },
+        "attrs": {},
+        "parents": [
+          {
+            "type": "DocShare::UserGroup",
+            "id": "us-east-1_EXAMPLE|admins"
+          }
+        ]
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "audit-2025.pdf"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": true
+        },
+        "parents": []
+      }
+    ],
+    "decision": "deny",
+    "reason": [
+      "Locked-no-change"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-5: alice edits audit-2025.pdf -> deny (locked, even for editors)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|alice\"",
+      "action": "DocShare::Action::\"editDocument\"",
+      "resource": "DocShare::Document::\"audit-2025.pdf\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|alice"
+        },
+        "attrs": {
+          "email": "alice@example.com"
+        },
+        "parents": [
+          {
+            "type": "DocShare::UserGroup",
+            "id": "us-east-1_EXAMPLE|editors"
+          }
+        ]
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "audit-2025.pdf"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": true
+        },
+        "parents": []
+      }
+    ],
+    "decision": "deny",
+    "reason": [
+      "Locked-no-change"
+    ],
+    "num_errors": 0
+  },
+  {
+    "name": "AR-5: alice views audit-2025.pdf -> allow (lock does not block viewing)",
+    "request": {
+      "principal": "DocShare::User::\"us-east-1_EXAMPLE|alice\"",
+      "action": "DocShare::Action::\"viewDocument\"",
+      "resource": "DocShare::Document::\"audit-2025.pdf\"",
+      "context": {}
+    },
+    "entities": [
+      {
+        "uid": {
+          "type": "DocShare::User",
+          "id": "us-east-1_EXAMPLE|alice"
+        },
+        "attrs": {
+          "email": "alice@example.com"
+        },
+        "parents": [
+          {
+            "type": "DocShare::UserGroup",
+            "id": "us-east-1_EXAMPLE|editors"
+          }
+        ]
+      },
+      {
+        "uid": {
+          "type": "DocShare::Document",
+          "id": "audit-2025.pdf"
+        },
+        "attrs": {
+          "owner": {
+            "__entity": {
+              "type": "DocShare::User",
+              "id": "us-east-1_EXAMPLE|carol"
+            }
+          },
+          "department": "Finance",
+          "locked": true
+        },
+        "parents": []
+      }
+    ],
+    "decision": "allow",
+    "reason": [
+      "Editors-edit"
+    ],
+    "num_errors": 0
+  }
+]

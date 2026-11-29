@@ -1,0 +1,22 @@
+namespace DocShare {
+  // Groups come from the Cognito `cognito:groups` claim (FR-2), so they are a
+  // plain entity type that users are `in`. Group IDs are "<user pool ID>|<group>".
+  entity UserGroup;
+  // Principals come from Cognito ID tokens (FR-1): the entity ID is
+  // "<user pool ID>|<sub>" and the other ID-token claims become attributes.
+  // Claim-derived attributes are optional and keep their names verbatim.
+  entity User in [UserGroup] = {
+    "email"?: String,
+    "custom:department"?: String
+  };
+  entity Document = {
+    "owner": User,
+    "department": String,
+    "locked": Bool
+  };
+  action "viewDocument", "editDocument", "deleteDocument" appliesTo {
+    principal: [User],
+    resource: [Document],
+    context: {}
+  };
+}
