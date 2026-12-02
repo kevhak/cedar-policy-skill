@@ -25,7 +25,7 @@ license: Apache-2.0
 compatibility: Requires the `cedar` CLI 4.x (cargo install cedar-policy-cli); enumerated entity types need 4.4+. The optional AVP/Cognito parity check needs finch or docker, the AWS CLI v2, and jq.
 metadata:
   author: kevhak
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Cedar Authorization
@@ -59,7 +59,9 @@ Don't proceed without it — the whole point is to verify against the real engin
    stable ID. Implementation-neutral: no entity types, no Cedar. See
    Requirements below and `references/requirements.md`.
 2. **Understand the rule** in PARC terms — principal, action, resource, context.
-   See `references/modeling.md` for turning English into a model. Ask the user
+   For a new model, follow the method at the top of `references/modeling.md`:
+   personas → groups, resource types and containers → actions, hierarchy vs.
+   attribute, then discretionary vs. rule-based for each statement. Ask the user
    only what you genuinely can't infer; come with a proposed model, not a blank
    questionnaire.
 3. **Edit** the schema and/or policies in human-readable syntax
@@ -221,6 +223,26 @@ that fits:
 
 One more rule worth stating: create a single `User` entity type plus group/role
 entities, not `entity Admin;` and `entity FinanceUser;`.
+
+Three modeling decisions sit alongside this one:
+
+- **Hierarchy or attribute?** Ask "does access to the container imply access to
+  its contents?" Yes → a parent in the hierarchy. No ("the owner of this item")
+  → an attribute.
+- **Discretionary or rule-based?** Use a template when the grant must be
+  individually attributable, is a one-off exception, or exists only to confer
+  the permission. Give the template a guardrail condition
+  (`when { principal in App::UserGroup::"employees" }`), and model "who may
+  grant" as its own action with a rule-based policy.
+- **Principals and org hierarchies.** Never make principals members of a tree to
+  express scope of authority: a user in a lower node inherits every ancestor's
+  policies, so lower users end up with more access. Put a set attribute on the
+  principal naming the nodes they oversee (`resource in principal.managedRegions`)
+  and let the resource hierarchy fan out. Store each relationship on its
+  lower-cardinality end.
+
+Cedar and AVP only decide. The application supplies the entity data on every
+request and enforces the decision.
 
 What to avoid, and why it's worth avoiding: a bare `role: String` attribute
 checked in a `when` clause is named a "common mistake" in Cedar's own best
@@ -507,7 +529,9 @@ and the deeper modeling guidance (templates, forbid-wins, schema-first).
 - `references/requirements.md` — EARS patterns, traceability, interview moves.
 - `references/cli.md` — every subcommand, flags, exit codes, `--level`.
 - `references/syntax.md` — schema, policy, entities, context, request syntax.
-- `references/modeling.md` — PARC, membership decisions, enums, templates,
+- `references/modeling.md` — the modeling method, PARC, membership decisions,
+  hierarchy vs. attribute, discretionary vs. rule-based, principal hierarchies,
+  enums, templates and guardrails, build checklist,
   designing for level 1, debugging.
 - `references/identity-sources.md` — OIDC / Cognito JWT claims onto a schema.
 - `references/aws-emulator.md` — replaying tests on AVP / Cognito locally;

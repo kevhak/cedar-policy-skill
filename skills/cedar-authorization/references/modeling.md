@@ -20,6 +20,48 @@ When interviewing the user, drive toward naming these four. "A photo judge may v
 
 So the shape of most models is: broad `permit`s for the normal grants, plus targeted `forbid`s for the "…but never when X" rules.
 
+## The method: requirements to model, in order
+
+Define the model before writing any policy. Work through these steps in order. Each one feeds the next, and the sections below cover each step in depth.
+
+1. **Write requirement statements** (`EARS.md`), one rule each, grouped by resource and numbered. See `requirements.md`.
+2. **Map personas to principals**: one `User` type, personas as groups. See "Deciding how membership is modeled".
+3. **Define resource types, containers, and actions.** See "Resource types and actions".
+4. **Model resource hierarchies**, using the container test. See "Hierarchy or attribute?".
+5. **Classify each statement as discretionary or rule-based.** See "Discretionary or rule-based?".
+6. **Map each statement to policies**: a template for discretionary grants, a group-scoped policy for a plain role, and a group-scoped policy with a relationship condition for everything else.
+7. **Connect principals to hierarchies by attribute, not membership.** See "Principal hierarchies are inverted".
+
+Then check the result against the "Checklist before you build" at the end of this file.
+
+## Resource types and actions
+
+Read the nouns and verbs in the requirement statements.
+
+- **Each kind of protected object is an entity type**, and so is each container it sits in (collection, folder, project, account). Permissions are usually granted at a container level, so the containers have to exist as types.
+- **Name actions after business operations** (`approveTimesheet`, `submitExpense`), not generic verbs. If one action applies to many unrelated resource types, it is too coarse. Split it, and use an action group for the coarse view (see "Action groups" below).
+- **An action that creates a resource applies to the container, not the new resource.** The resource doesn't exist at decision time, so there's nothing to pass as `resource`. Declare `action createDoc appliesTo { principal: [User], resource: [Folder] }` and authorize against the target folder.
+- Two closely related actions that share principal and resource types can share one policy (`action in [App::Action::"view", App::Action::"comment"]`). Different conditions mean different policies.
+
+## Hierarchy or attribute?
+
+Entities can be members of other entities, transitively, and a policy scoped to a container covers everything beneath it. Decide each containment-like relationship with one question:
+
+> **Does granting access to the container imply access to its contents?**
+
+- **Yes** → a hierarchy. Declare the parent with `in [...]` in the schema (`memberOfTypes` in JSON) and test with `resource in App::Folder::"x"`.
+- **No: it's a fact to test, not a permission to propagate** ("the owner of this item", "the approver of this request") → an attribute, compared in a `when` clause.
+
+A hierarchy can be as deep as the business needs, and permission can be granted at any level. There are two ways to type the levels:
+
+| | One entity type per level (`Region`, `Site`, `Floor`) | One self-referential type (`entity Node in [Node]`) |
+| --- | --- | --- |
+| Validation | type-checked per level; `resource is App::Site` is meaningful | can't tell levels apart |
+| Policies and attributes | one per level | fewer |
+| Changing depth | schema change | data change |
+
+Prefer one type per level unless the depth is genuinely open-ended. Principal hierarchies are a different matter: see "Principal hierarchies are inverted" below.
+
 ## RBAC vs ABAC — and mixing them
 
 - **RBAC** (role/group based) → the entity hierarchy + `in`. Put users in groups/roles (`parents` in cedarentities.json), test with `principal in PhotoApp::UserGroup::"DoeFamily"` or `principal in PhotoApp::Role::"PhotoJudge"`. Resources nest too (`resource in PhotoApp::Album::"JaneVacation"`).
@@ -91,7 +133,7 @@ This is the default for anything an identity provider owns — and if principals
 
 Cost: no typo-checking on the group ID at all, and nested membership has a sharp edge covered under "Group hierarchy footguns" below.
 
-**3. Does one principal type need a different *entity type* per kind of user?** → No. Create one `User` type plus group/role entities. [Best practice: Take advantage of user groups](https://docs.cedarpolicy.com/bestpractices/bp-user-groups.html) is explicit: "we recommend only creating one user type, such as `User`, and creating Groups that map to the different kinds of users you have". Don't write `entity Admin;` and `entity FinanceUser;`.
+**3. Does one principal type need a different *entity type* per kind of user?** → No. Create one `User` type plus group/role entities. [Best practice: Take advantage of user groups](https://docs.cedarpolicy.com/bestpractices/bp-user-groups.html) is explicit: "we recommend only creating one user type, such as `User`, and creating Groups that map to the different kinds of users you have". Don't write `entity Admin;` and `entity FinanceUser;`. The deciding test: **can one identity hold more than one persona, or move from one persona to another?** If either answer is yes (and it almost always is), personas are groups. With this pattern the schema doesn't tell personas apart. Group membership does.
 
 **4. Is the thing you're modeling a *constraint on* a role rather than the role itself?** → **Scalar or Set attribute, alongside the group.**
 
@@ -116,6 +158,15 @@ entity User = { "primaryOnAccounts": Set<Account> };
 ```cedar
 when { resource in principal.primaryOnAccounts }
 ```
+
+Because `in` is transitive, a set that names a *container* also matches every resource nested beneath it, even one of a different type. The policy can target `resource is App::Doc` while the principal's set names `Site` or `Region` entities above the doc.
+
+**Which end holds the relationship.** The same relationship can be stored on either end: an attribute on the resource that points at a principal (`resource.owner == principal`), or a set on the principal that points at resources or containers (`resource in principal.managedSites`). Both are level 1. By default, **store it on the end with lower cardinality**:
+
+- A large set travels with every request and costs more to evaluate. A document has one owner, but a user may own thousands of documents, so `owner` belongs on the document.
+- Cleanup is easier. Deleting the entity that holds the attribute removes the relationship with it. Storing it on the other end means finding and editing every entity that points at it.
+
+Each relationship a statement mentions becomes data the application must supply on every request. Write down which entity holds it and who keeps it current.
 
 **5. Is there no system of record for assignment at all?** → **Policy templates.** See below; this is the documented fallback, not a first choice.
 
@@ -172,6 +223,32 @@ Two shapes that work instead:
 Shape 2 also works around a real Cedar limitation worth knowing: **there is no existential quantifier over a set.** The set operations are `contains`, `containsAll`, and `containsAny` — nothing that says "∃ an element of this set matching both of these conditions". So a user holding several assignments cannot be expressed as `principal.assignments` plus a condition; two separate sets (`coveredSubjects` and `coveredDates`) is a tempting substitute and is **wrong**, because it cross-products — a substitute covering math on Monday and biology on Tuesday would reach math on Tuesday. Keep the paired facts on one record and have the application name the candidate on the request.
 
 For the time dimension itself, use the `datetime`/`duration` extension types rather than string dates — see "Time-bounded access" in `references/syntax.md`. Cedar has no clock, so the current time must come in via context, stamped by your backend.
+
+### Principal hierarchies are inverted
+
+Resource hierarchies are intuitive: permission on a parent extends to its children. Principal hierarchies work the other way. If principals are members of nodes in a tree (`entity User in [Site]; entity Site in [Region];`), a user placed in a **lower** node is also `in` every ancestor, so they pick up the policies attached to every level above. A user placed in a **higher** node gets none of the policies attached below. Lower principals accumulate more permission, which is the opposite of what an org chart or a regional structure means.
+
+So **don't make principals members of nodes in a resource-style hierarchy.** Instead:
+
+- **Associate the principal with the node by an attribute**, usually a set so one person can oversee several nodes: `entity User in [UserGroup] = { "managedRegions"?: Set<Region> };`.
+- **Let the resource hierarchy do the fan-out.** The policy grants access to everything under the named node:
+
+  ```cedar
+  @id("regional-manager-view")
+  permit (
+    principal in App::UserGroup::"regionalManagers",
+    action == App::Action::"view",
+    resource is App::Doc
+  )
+  when { principal has managedRegions && resource in principal.managedRegions };
+  ```
+
+  Verified at level 1: a doc whose ancestors include `Region::"west"` is ALLOW for a regional manager with `managedRegions: [west]`.
+- **Keep the role group in the scope** even though the attribute alone would decide the case. It keeps the scope tight, so the policy is skipped for everyone else.
+- **Use one attribute and one policy per level** when each level is its own entity type (`managedRegions`, `managedSites`).
+- **Extend someone's authority by adding a node to their set.** The policy stays the same. One person can hold roles at more than one level.
+
+The rule: use the hierarchy to group resources for top-down fan-out, and connect principals to it with an attribute naming the node they have authority over. (Groups of *principals*, like `UserGroup in [UserGroup]`, are fine. The inversion only bites when principals are placed inside the resource tree to express scope of authority.)
 
 ### Action groups — the same idea for actions
 
@@ -249,6 +326,39 @@ The decision rule from [Best practice: Use attributes or templates to represent 
 > If the relationship between resources exists solely for the purpose of permissions management then it's appropriate to store this relationship as a template-linked policy.
 
 So the test is: **is this grant derivable from data the app already owns?** If yes, it's an attribute or a group. If the only record of it is that someone clicked "Share" — the grant *is* the data — that's a template. Templates are also the documented fallback for roles when there's no IdP to track assignment; with an IdP, groups win.
+
+### Discretionary or rule-based?
+
+Make this call for each requirement statement early, because it decides the schema, where the data lives, and how access is granted and revoked.
+
+- **Discretionary**: an application user grants access by creating a policy for a specific, named principal. Each grant is its own policy: create it to grant, delete it to revoke. In Cedar this is a template link.
+- **Rule-based**: written once and applied to a whole class of principals. Each grant is derived from entity data such as group memberships, attributes, and relationships.
+
+Choose **discretionary** when the statement has any of these traits:
+
+- The grant must be audited or individually attributable, so you need to know who granted a specific permission.
+- The grant is ad hoc, or a one-off exception to the general rules.
+- The relationship exists solely to confer this permission, and the application doesn't otherwise track it.
+
+Otherwise choose **rule-based**: a general rule driven by data the application already manages. Record the choice and the reason next to the requirement.
+
+**Who may create a discretionary grant is itself a rule-based statement.** Model it as a separate action (`shareAlbum`, applying to the album) with its own rule-based policy, for example "the album's owner may share it". The application authorizes that action before it calls `cedar link` or `CreatePolicy`.
+
+### Guardrails on templates
+
+A template link grants whatever the application tells it to. Add a guardrail so an application bug can't grant the permission to the wrong kind of principal:
+
+```cedar
+@id("share-view")
+permit (
+  principal == ?principal,
+  action == App::Action::"view",
+  resource in ?resource
+)
+when { principal in App::UserGroup::"employees" };
+```
+
+A `when` clause in a template is legal as long as it contains no slot. This one validates at level 1. Verified: a link for `bob` is ALLOW while bob is in `employees` and DENY, with no determining policy, once he isn't. The alternative is a `forbid` that blocks the action for everyone outside the expected group. That covers every grant path at once, but it also overrides any rule-based `permit` for the same action.
 
 Write **one template per kind of relationship** (a `Contributor` template, a `Reviewer` template), not one per grant. Individual-vs-group grants differ only in the operator: `principal == ?principal` for a user, `principal in ?principal` for a group. Expect few templates and many links — AVP caps templates per policy store at 40 (adjustable) and doesn't limit links at all. Needing dozens of templates is a modeling smell.
 
@@ -350,6 +460,27 @@ A DENY with no determining policy means *nothing permitted it* — usually the i
 - Keep the policy set at validation level 1 unless a recorded reason says otherwise; check with `cedar validate --level 1` (the gate does this).
 - Wrap the model in a namespace (`namespace PhotoApp { … }`) so types are qualified (`PhotoApp::User`); it matches production usage and avoids type-name collisions.
 - Populate `cedarentities.json` with a small but realistic sample world (named users, groups, resources with real attributes), not throwaway placeholders — it makes probes and stories concrete.
+
+## Data and enforcement are the application's job
+
+Rule-based policies read data at evaluation time, and the policies themselves hold none of it. The application fetches the entities and attributes each request needs (memberships, relationship sets, hierarchy positions) and passes them in. With AWS Verified Permissions that means the `entities` list on every `IsAuthorized` call. Validation level 1 keeps that fetch to one lookup per root (see above).
+
+Cedar and Verified Permissions are a **policy decision point**: they return ALLOW or DENY and enforce nothing. The application must act on the decision, including when it creates a discretionary grant.
+
+## Checklist before you build
+
+- [ ] Every requirement statement describes a single rule. Statements are grouped by resource and numbered (`AR-n`).
+- [ ] Personas are groups on one `User` type, unless an identity can never hold or change to another persona.
+- [ ] Each resource type has its container types and business-named actions. Creation actions apply to the container.
+- [ ] Each hierarchy-or-attribute choice passed the test: does access to the container imply access to its contents?
+- [ ] Each statement is classified as discretionary or rule-based, with a reason.
+- [ ] Discretionary grants use templates with a guardrail. Granting is its own action with a rule-based policy.
+- [ ] Optional attributes are guarded with `has`.
+- [ ] Relationship attributes sit on the lower-cardinality side.
+- [ ] Principals connect to hierarchies by attribute, not by membership.
+- [ ] The application knows which entity data it supplies on each request, and the policy set validates at level 1.
+- [ ] The application enforces the decisions it receives.
+- [ ] Every statement maps to at least one policy and test, and every policy traces back to a statement (`scripts/cedar-review.sh`).
 
 ## A worked real-world model
 

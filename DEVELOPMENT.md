@@ -105,4 +105,4 @@ When you change the skill, keep these invariants (they're what the reviews conve
 2. Run the gate + `skills-ref validate`.
 3. Commit, tag (`git tag vX.Y.Z`), and push. Users can then `npx skills add kevhak/cedar-policy-skill@vX.Y.Z`.
 
-Current version: **0.8.0** (pre-1.0 — API/layout may still change based on feedback).
+Current version: **0.10.0** (pre-1.0 — API/layout may still change based on feedback).

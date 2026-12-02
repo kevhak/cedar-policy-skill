@@ -88,6 +88,15 @@ Follow these in the documents you write; the example EARS.md uses all of them.
 - **One behavior per requirement.** If a sentence needs an "and" between two
   decisions, it's two requirements. The reason is mechanical: each requirement
   should map to a verifiable decision, so a test can pass or fail it alone.
+  Two operations on the same resource (view and update) are two requirements,
+  even when the same persona does both.
+- **Group authorization requirements by resource, not by persona.** A heading
+  per resource type puts every rule that touches one kind of thing in one
+  place, which is where conflicts and gaps show up. Keep `AR-` numbering
+  stable across the groups.
+- **Start with the rules you know.** A Cedar model is easy to extend with new
+  types, personas, actions, and policies, so the document doesn't have to be
+  complete before modeling starts.
 - **Stable IDs.** `FR-n` for the feature/structural requirements, `AR-n` for the
   authorization requirements. Never renumber — append. The IDs are the join key
   between the three documents, so a renumber silently rewires every reference.
@@ -146,6 +155,21 @@ but they will immediately object to:
 
 …with "no, only during an active judging session" — which is the Complex pattern
 and a `context` attribute you would otherwise have missed.
+
+Read the finished statements back for what they reveal, because each item
+becomes part of the model:
+
+- **Personas**: the distinct kinds of actors, which become groups.
+- **Resource types**: the kinds of things being protected.
+- **Actions**: the operations on each resource type.
+- **Containers**: what resources sit in, and how many levels deep.
+  Permissions are often granted at a container level.
+- **Relationships**: "owns this item", "is responsible for this container",
+  "acts on behalf of". Each one is data the application must supply at
+  authorization time, so ask where it lives.
+- **Discretionary grants**: any rule that reads like "a user may grant…" or
+  "…when shared with them". Mark it, because it becomes a template rather than
+  a rule-based policy (see "Discretionary or rule-based?" in `modeling.md`).
 
 Two questions to always resolve before leaving the document:
 
